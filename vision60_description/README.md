@@ -1,19 +1,26 @@
 # Vision60 description
 
 Vision60 is a normal robot package in `wolf_descriptions`, alongside Spot and
-Go1. It owns the robot's geometry, calibrated leg offsets, inertias, limits,
+Go1. It owns the robot's geometry, asymmetric leg offsets, inertias, limits,
 sensor mounts, semantic postures and controller tuning. Sensor implementations,
 LiDAR assets, ROS 2 effort interfaces, model export, description loading and
 Gazebo helpers come from `sensors_description` and `wolf_description_utils`.
 
 ## Launch the controller and planner together
 
-After the coordinated WoLF installation:
+From a [wolf-setup](https://github.com/graiola/wolf-setup) checkout, build and run
+the compiled ROS 2 application image:
 
 ```bash
-source install/setup.bash
-ros2 launch vision60_description controller.launch.xml robot_name:=vision60
+./install.sh
+./run_docker.sh --gui -- ros2 launch vision60_description controller.launch.xml
 ```
+
+The image includes the controller, planner and descriptions selected by the
+coordinated public WoLF source revision. Its entrypoint loads the installed
+workspace and numerical environment; no host WoLF installation or runtime
+workspace compilation is needed. See setup's README for image build options,
+offline inputs and the Linux X11 configuration used by `--gui`.
 
 This starts the common Gazebo Harmonic world/spawn path, controller and MPC
 planner with one namespace, clock and physical model. `launch_planner:=false`
@@ -25,8 +32,9 @@ MPC autostart waits for operator stand-up, an active controller and fresh valid
 references. Only one WoLF core is supported per process; separate controller
 managers or namespaces in one Gazebo process do not isolate multiple cores.
 
-When Tactix owns the simulator, spawning and sensor bridges, use the same launch
-with those responsibilities disabled:
+When Tactix owns the simulator, spawning and sensor bridges, its compiled Nav2
+provider image uses the same launch with those responsibilities disabled. Inside
+that managed container, the equivalent ROS command is:
 
 ```bash
 ros2 launch vision60_description controller.launch.xml robot_name:=vision60 \
@@ -91,6 +99,10 @@ geometry and physical accessory mounts, `meshes/` contains the exact referenced
 robot asset closure, `params/` contains controller/navigation/bridge data and
 `launch/` contains the standard XML entrypoint. See [ASSETS.md](ASSETS.md) for
 source attribution and the shared LiDAR texture repair.
+
+Run the source checks in a prepared builder/development container after building
+the coordinated workspace with testing enabled. The deployed runtime image
+contains installed packages rather than the source and build trees:
 
 ```bash
 colcon test --packages-select vision60_description sensors_description wolf_description_utils

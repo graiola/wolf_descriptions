@@ -21,25 +21,33 @@ its navigation parameters remain robot data, while Tactix owns navigation launch
 Husky, wheeled control macros, ROS 1 launch/transmission code and legacy
 navigation configurations have been removed from the active packages.
 
-## Build and launch
+## Build the image and launch
 
-Use the default coordinated [WoLF setup](https://github.com/graiola/wolf-setup)
-installation so controller, planner and description revisions agree. Source
-the workspace once and launch the robot:
+Use the coordinated [WoLF setup](https://github.com/graiola/wolf-setup) image
+build so controller, planner and description revisions agree. Docker images
+with compiled code are the deployment artifact; no WoLF Debian package or host
+ROS workspace installation is required:
 
 ```bash
-source install/setup.bash
-ros2 launch spot_description controller.launch.xml
+git clone https://github.com/graiola/wolf-setup.git
+cd wolf-setup
+./install.sh
+./run_docker.sh --gui -- ros2 launch vision60_description controller.launch.xml
 # Or:
-ros2 launch go1_description controller.launch.xml
+./run_docker.sh --gui -- ros2 launch spot_description controller.launch.xml
 # Or:
-ros2 launch vision60_description controller.launch.xml robot_name:=vision60
+./run_docker.sh --gui -- ros2 launch go1_description controller.launch.xml
 ```
+
+`install.sh` builds `wolf-app:jazzy`. Its entrypoint loads the installed ROS 2
+workspace and numerical environment automatically; container startup does not
+compile packages. The runner's `--gui` option uses a Linux X11 display; see the
+setup README for display access, image selection and prepared offline builds.
 
 Each robot launch starts the controller and MPC planner with the same namespace,
 clock and physical model. `launch_planner:=false` is the explicit controller-only
-opt-out; use it with a `wolf-setup --controller-only` installation. Planner
-packages are resolved only when enabled, so the smaller installation remains
+opt-out; use it when selecting setup's `--controller-only` image-build option.
+Planner packages are resolved only when enabled, so the smaller image remains
 usable without MPC dependencies.
 
 The controller starts in its initial control mode and waits for operator
@@ -143,11 +151,11 @@ and plant validation; a model from another quadruped is not a tuning substitute.
 
 ## Inspect, export and spawn
 
-Inspect a quadruped or the retained arm geometry with:
+Inspect a quadruped or the retained arm geometry from the setup checkout with:
 
 ```bash
-ros2 launch wolf_description_utils standalone.launch.xml robot_model:=spot
-ros2 launch kinova_description display_kinova_robot.launch.py robot_model:=j2n4s300
+./run_docker.sh --gui -- ros2 launch wolf_description_utils standalone.launch.xml robot_model:=spot
+./run_docker.sh --gui -- ros2 launch kinova_description display_kinova_robot.launch.py robot_model:=j2n4s300
 ```
 
 The standalone Spot display can include `arm_name:=kinova` for geometry review.
@@ -156,8 +164,13 @@ rejects a nonempty `arm_name` because the current twelve-joint locomotion contra
 does not control an arm. Arm/payload control needs a separate model, interface
 and safety integration before locomotion use.
 
-Export tools write to the requested directory without modifying installed
-package files. Additional arguments after `--` are passed literally to xacro:
+Run the following export/spawn commands inside an application container
+(`./run_docker.sh` opens a shell). Export tools write to the requested directory
+without modifying installed package files. Use the runner's
+`--workspace /absolute/host/directory` option and an output path under `/workspace`
+when exported files must persist after the container exits. Input paths must
+also be available inside the container. Additional arguments after `--` are
+passed literally to xacro:
 
 ```bash
 ros2 run wolf_description_utils create_urdf_model.sh \
@@ -184,6 +197,11 @@ system. A missing required reset plugin fails the spawn instead of silently
 using an unintended posture.
 
 ## Validation
+
+For source development or image maintenance, run these checks in a prepared
+builder/development container after building the coordinated source workspace
+with testing enabled. The deployed image contains installed packages, without
+the source workspace or colcon build tree:
 
 ```bash
 colcon test --packages-select wolf_description_utils sensors_description vision60_description
