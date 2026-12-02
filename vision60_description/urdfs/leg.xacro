@@ -1,0 +1,87 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- The four legs share inertias and joint limits. Hip/foot origins remain
+       explicit robot data: front/rear and left/right offsets are not symmetric. -->
+  <xacro:macro name="vision60_leg" params="prefix side hip_origin foot_origin">
+    <link name="${prefix}_hip">
+      <visual>
+        <geometry><mesh filename="package://vision60_description/meshes/${prefix}_hip/black_anodized_metal.obj"/></geometry>
+      </visual>
+      <visual>
+        <geometry><mesh filename="package://vision60_description/meshes/${prefix}_hip/brushed_aluminium.obj"/></geometry>
+      </visual>
+      <visual>
+        <geometry><mesh filename="package://vision60_description/meshes/${prefix}_hip/olive_powdercoat.obj"/></geometry>
+      </visual>
+      <visual>
+        <geometry><mesh filename="package://vision60_description/meshes/${prefix}_hip/weathered_rubber.obj"/></geometry>
+      </visual>
+      <collision><geometry><cylinder radius="0.075" length="0.15"/></geometry><origin xyz="0 ${side * 0.065} 0" rpy="${PI/2.0} 0 0"/></collision>
+      <inertial><origin xyz="0 ${side * 0.055} 0"/><mass value="2.0"/><inertia ixx="0.010" ixy="0" ixz="0" iyy="0.008" iyz="0" izz="0.010"/></inertial>
+    </link>
+    <joint name="${prefix}_haa_joint" type="revolute">
+      <origin xyz="${hip_origin}" rpy="0 0 0"/><axis xyz="1 0 0"/>
+      <parent link="base_link"/><child link="${prefix}_hip"/>
+      <limit effort="200" velocity="10" lower="-0.7853981633974483" upper="0.7853981633974483"/>
+    </joint>
+
+    <link name="${prefix}_upperleg">
+      <visual>
+        <geometry><mesh filename="package://vision60_description/meshes/${prefix}_upperleg/brushed_aluminium.obj"/></geometry>
+      </visual>
+      <visual>
+        <geometry><mesh filename="package://vision60_description/meshes/${prefix}_upperleg/olive_dark_powdercoat.obj"/></geometry>
+      </visual>
+      <visual>
+        <geometry><mesh filename="package://vision60_description/meshes/${prefix}_upperleg/olive_powdercoat.obj"/></geometry>
+      </visual>
+      <collision><origin xyz="0 0 -0.160000000"/><geometry><box size="0.11 0.075 0.320000000"/></geometry></collision>
+      <inertial><origin xyz="0 0 -0.160000000"/><mass value="1.4"/><inertia ixx="0.013" ixy="0" ixz="0" iyy="0.013" iyz="0" izz="0.0018"/></inertial>
+    </link>
+    <joint name="${prefix}_hfe_joint" type="revolute">
+      <origin xyz="0 ${side * 0.075} -0.017" rpy="0 0 0"/><axis xyz="0 1 0"/>
+      <parent link="${prefix}_hip"/><child link="${prefix}_upperleg"/>
+      <limit effort="200" velocity="10" lower="-0.8988445647770796" upper="2.2951079663725436"/>
+    </joint>
+
+    <link name="${prefix}_lowerleg">
+      <visual>
+        <geometry><mesh filename="package://vision60_description/meshes/${prefix}_lowerleg/black_anodized_metal.obj"/></geometry>
+      </visual>
+      <visual>
+        <geometry><mesh filename="package://vision60_description/meshes/${prefix}_lowerleg/brushed_aluminium.obj"/></geometry>
+      </visual>
+      <visual>
+        <geometry><mesh filename="package://vision60_description/meshes/${prefix}_lowerleg/carbon_composite_twill.obj"/></geometry>
+      </visual>
+      <collision><origin xyz="-0.006 0 -0.155" rpy="0 0 0"/><geometry><box size="0.065 0.055 0.31"/></geometry></collision>
+      <inertial><origin xyz="-0.006 0 -0.15"/><mass value="0.8"/><inertia ixx="0.007" ixy="0" ixz="0" iyy="0.007" iyz="0" izz="0.0008"/></inertial>
+    </link>
+    <joint name="${prefix}_kfe_joint" type="revolute">
+      <origin xyz="0 0 -0.320000000" rpy="0 0 0"/><axis xyz="0 1 0"/>
+      <parent link="${prefix}_upperleg"/><child link="${prefix}_lowerleg"/>
+      <limit effort="200" velocity="10" lower="-2.7929" upper="-0.247563"/>
+    </joint>
+
+    <link name="${prefix}_foot">
+      <visual>
+        <geometry><mesh filename="package://vision60_description/meshes/${prefix}_foot/black_anodized_metal.obj"/></geometry>
+      </visual>
+      <visual>
+        <geometry><mesh filename="package://vision60_description/meshes/${prefix}_foot/brushed_aluminium.obj"/></geometry>
+      </visual>
+      <visual>
+        <geometry><mesh filename="package://vision60_description/meshes/${prefix}_foot/foot_amber.obj"/></geometry>
+      </visual>
+      <visual>
+        <geometry><mesh filename="package://vision60_description/meshes/${prefix}_foot/weathered_rubber.obj"/></geometry>
+      </visual>
+      <collision><geometry><sphere radius="0.042"/></geometry></collision>
+      <inertial><mass value="0.25"/><inertia ixx="0.00018" ixy="0" ixz="0" iyy="0.00018" iyz="0" izz="0.00018"/></inertial>
+    </link>
+    <joint name="${prefix}_foot_joint" type="fixed">
+      <origin xyz="${foot_origin}" rpy="0 0 0"/><parent link="${prefix}_lowerleg"/><child link="${prefix}_foot"/>
+    </joint>
+
+  </xacro:macro>
+</robot>

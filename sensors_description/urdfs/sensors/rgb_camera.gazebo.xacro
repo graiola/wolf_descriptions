@@ -55,33 +55,37 @@
       <xacro:property name="camera_frame_id" value="${namespace + '/' + name + '_optical_frame'}"/>
     </xacro:if>
 
-    <!-- Gazebo Sim RGB camera sensor.
-         It publishes ${camera_topic_ns}/image and ${camera_topic_ns}/camera_info. -->
-    <gazebo reference="${name}_link">
-      <sensor type="camera" name="${name}">
+    <xacro:rgb_camera_sensor
+      sensor_name="${name}" parent_link="${name}_link" frame_id="${camera_frame_id}"
+      image_topic="${camera_topic_ns}/image" camera_info_topic="${camera_topic_ns}/camera_info"
+      update_rate="${update_rate}" image_width="${image_width}" image_height="${image_height}"
+      fov="${fov}" near="${near}" far="${far}" pose="${origin_xyz} ${origin_rpy}"/>
+
+  </xacro:macro>
+
+
+  <!-- Sensor-only form for robots that already own the physical camera mount,
+       mass and optical frame. Topics and output frames are explicit contracts. -->
+  <xacro:macro name="rgb_camera_sensor" params="sensor_name parent_link frame_id image_topic camera_info_topic update_rate image_width image_height fov near far pose:='0 0 0 0 0 0'">
+    <gazebo reference="${parent_link}">
+      <sensor type="camera" name="${sensor_name}">
         <update_rate>${update_rate}</update_rate>
         <always_on>true</always_on>
-        <pose>${origin_xyz} ${origin_rpy}</pose>
-        <topic>${camera_topic_ns}/image</topic>
-        <camera_info_topic>${camera_topic_ns}/camera_info</camera_info_topic>
-        <gz_frame_id>${camera_frame_id}</gz_frame_id>
-
-        <camera name="${name}">
+        <pose>${pose}</pose>
+        <topic>${image_topic}</topic>
+        <gz_frame_id>${frame_id}</gz_frame_id>
+        <camera name="${sensor_name}">
+          <camera_info_topic>${camera_info_topic}</camera_info_topic>
           <horizontal_fov>${fov}</horizontal_fov>
           <image>
             <width>${image_width}</width>
             <height>${image_height}</height>
-            <format>R8G8B8</format> <!-- RGB format -->
+            <format>R8G8B8</format>
           </image>
-          <clip>
-            <near>${near}</near>
-            <far>${far}</far>
-          </clip>
+          <clip><near>${near}</near><far>${far}</far></clip>
         </camera>
-
       </sensor>
     </gazebo>
-
   </xacro:macro>
 
 </robot>

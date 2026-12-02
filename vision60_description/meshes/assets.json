@@ -1,0 +1,1012 @@
+{
+  "source_repository": "graiola/vision60_description",
+  "source_commit": "c9f4855dbda3d5d718ae0462cc785a969e9b6b55",
+  "declared_source_package_license": "BSD-3-Clause",
+  "assets": [
+    {
+      "path": "meshes/body/black_anodized_metal.mtl",
+      "sha256": "6725f5738ba89691420ffad37d9ca87ac92b28573bc03f5d919b61bf1bb99086",
+      "bytes": 218
+    },
+    {
+      "path": "meshes/body/black_anodized_metal.obj",
+      "sha256": "3184012c499f4b6ac82b1554ee673b533e99004bf462d740c0849338d933c443",
+      "bytes": 151458
+    },
+    {
+      "path": "meshes/body/black_anodized_metal.png",
+      "sha256": "14c521add4abb0084220551b1f963a62a34649422756648a2ea9d9497ed7084b",
+      "bytes": 1220
+    },
+    {
+      "path": "meshes/body/black_composite_panel.mtl",
+      "sha256": "221abf64d9900909b43d464cd7d0bb65805263e282a57dc0448da3403d9d7db4",
+      "bytes": 220
+    },
+    {
+      "path": "meshes/body/black_composite_panel.obj",
+      "sha256": "ab9426f9ba517813fc078bc2c2fcd177db21522761bf6f6f756b9ae8aeb310de",
+      "bytes": 6728
+    },
+    {
+      "path": "meshes/body/black_composite_panel.png",
+      "sha256": "eb70036d140fb2122a1b686fe7c01391cad34933f93b42639def02f3d48edc9e",
+      "bytes": 46226
+    },
+    {
+      "path": "meshes/body/brand_cyan.mtl",
+      "sha256": "9a1191e6c3450f12e3d480ad64c6d4d0a10145f16076cc51165b621c6e5aa57d",
+      "bytes": 198
+    },
+    {
+      "path": "meshes/body/brand_cyan.obj",
+      "sha256": "b58d5e968cfef227703a465e6367e3a30989f52ba35d39f623cea3ee0da284bc",
+      "bytes": 54722
+    },
+    {
+      "path": "meshes/body/brand_cyan.png",
+      "sha256": "8a67f712724f4c6c38aeb4fc15405b075b9c7d07e2b2ee7ab11c23a1178c105e",
+      "bytes": 15573
+    },
+    {
+      "path": "meshes/body/brushed_aluminium.mtl",
+      "sha256": "d1bb5dfcafa436c2b3af798f6a52f1a9c5e976e811a5ac6317410741b18654b6",
+      "bytes": 212
+    },
+    {
+      "path": "meshes/body/brushed_aluminium.obj",
+      "sha256": "0ec726e39cdc500e44a4e6aff3ee00cb90033e23a7657f1cba1d363901a0b14c",
+      "bytes": 326070
+    },
+    {
+      "path": "meshes/body/brushed_aluminium.png",
+      "sha256": "37d133ad049b30545d9791c242c495d357a0d69d9d7b72059d569005e6899d9a",
+      "bytes": 1425
+    },
+    {
+      "path": "meshes/body/coated_sensor_glass.mtl",
+      "sha256": "de415f3f273294eeeee15423781d5347fc3914cd09a346bc1cedfdd0d1df897f",
+      "bytes": 216
+    },
+    {
+      "path": "meshes/body/coated_sensor_glass.obj",
+      "sha256": "bbab7a3928b57b4beb6ff29719466a4e93eebfcfa55f84f338da769505bab1f9",
+      "bytes": 139673
+    },
+    {
+      "path": "meshes/body/coated_sensor_glass.png",
+      "sha256": "3b2bc05f8a07762ddfaeb0293a2f413c84acfb0025efba36d319705296c38146",
+      "bytes": 13349
+    },
+    {
+      "path": "meshes/body/ghost_robotics_decal.mtl",
+      "sha256": "f27d5b9db020800f32242b83a6ebb351d81f4af00d86da9df68f6135c052646c",
+      "bytes": 218
+    },
+    {
+      "path": "meshes/body/ghost_robotics_decal.obj",
+      "sha256": "1a8f7683824da43a4cfd5cb28dfde2d6ce703137f1dfce08fec7b15aca10ac0d",
+      "bytes": 961
+    },
+    {
+      "path": "meshes/body/ghost_robotics_decal.png",
+      "sha256": "988c6c67e74e1129ddfe99a78c0e18efcd5fcb6cb3ec6be67c40e3c1c4191bfe",
+      "bytes": 16763
+    },
+    {
+      "path": "meshes/body/lamp_white.mtl",
+      "sha256": "3b0d719fe551a9a1fb8b688b018fe7cf3d8d5acac8aa90cbeb5fc73d10e9a1ab",
+      "bytes": 198
+    },
+    {
+      "path": "meshes/body/lamp_white.obj",
+      "sha256": "8a9e5b6bdb5a4b51dc18dfa0ce96074dedc51f1425a802b33fde169b8c6386dc",
+      "bytes": 269261
+    },
+    {
+      "path": "meshes/body/lamp_white.png",
+      "sha256": "05a4cd1422338693f4996f984b32b48c4ed4c3e191306fa3da073ab48336d5f9",
+      "bytes": 15086
+    },
+    {
+      "path": "meshes/body/olive_dark_powdercoat.mtl",
+      "sha256": "7287a7bf3e40271c272ea28978e5ab903a49748bc958f20642c023205e11b435",
+      "bytes": 220
+    },
+    {
+      "path": "meshes/body/olive_dark_powdercoat.obj",
+      "sha256": "e3c5473aa1341e227e0f85ebf4d471674e8603a8090329e9a669916b82f912d1",
+      "bytes": 36832
+    },
+    {
+      "path": "meshes/body/olive_dark_powdercoat.png",
+      "sha256": "61ea89c0821a74ef8c6176aa2c85c06e9ea1bbd4165d16e790a2a314355244f3",
+      "bytes": 53908
+    },
+    {
+      "path": "meshes/body/olive_powdercoat.mtl",
+      "sha256": "f9e122828eb23a9f141b0107b3785946815ffd82fd4acc5468b8ccab2c2aed24",
+      "bytes": 210
+    },
+    {
+      "path": "meshes/body/olive_powdercoat.obj",
+      "sha256": "ade05cdb041075aa92e2fecb1475dafcdab68a844755db2b7f01ce872c0ac685",
+      "bytes": 9837
+    },
+    {
+      "path": "meshes/body/olive_powdercoat.png",
+      "sha256": "a8bde05d5273866dbd9b52ca774a024851d31897ee26099346e1423f231fa063",
+      "bytes": 61458
+    },
+    {
+      "path": "meshes/body/rear_red.mtl",
+      "sha256": "5230f5307f625b67bccd96004aca5250ac50da34655032b00aa8099ee16c38f6",
+      "bytes": 194
+    },
+    {
+      "path": "meshes/body/rear_red.obj",
+      "sha256": "3129263f434eedb5fe7cf93665be0818c01fa292eacb5e449d0be713eb4970ad",
+      "bytes": 30914
+    },
+    {
+      "path": "meshes/body/rear_red.png",
+      "sha256": "4f5138f0c259f54ee88bc7aafe4c9495c38a7fc02c6a9e2225dc992086e9c201",
+      "bytes": 11150
+    },
+    {
+      "path": "meshes/body/weathered_rubber.mtl",
+      "sha256": "ff7b3c29da6b54e349ff9df422d3896e98fa0bf4f5d9de0dac0ed9acb4c171fa",
+      "bytes": 210
+    },
+    {
+      "path": "meshes/body/weathered_rubber.obj",
+      "sha256": "9e97d90075acbb543ecb65418ff11d4e3694405284d59c40c3f41b61d9e452fe",
+      "bytes": 66701
+    },
+    {
+      "path": "meshes/body/weathered_rubber.png",
+      "sha256": "81355cd8cd3e3db2f7183fd266991e7ce271702948ac59c8091e393f6b09cd4f",
+      "bytes": 9578
+    },
+    {
+      "path": "meshes/lf_foot/black_anodized_metal.mtl",
+      "sha256": "6725f5738ba89691420ffad37d9ca87ac92b28573bc03f5d919b61bf1bb99086",
+      "bytes": 218
+    },
+    {
+      "path": "meshes/lf_foot/black_anodized_metal.obj",
+      "sha256": "f6dc30700a05ba4b2c37a66dde6953e7811dc3f6b994e36e21362614c9139ea7",
+      "bytes": 31191
+    },
+    {
+      "path": "meshes/lf_foot/black_anodized_metal.png",
+      "sha256": "14c521add4abb0084220551b1f963a62a34649422756648a2ea9d9497ed7084b",
+      "bytes": 1220
+    },
+    {
+      "path": "meshes/lf_foot/brushed_aluminium.mtl",
+      "sha256": "d1bb5dfcafa436c2b3af798f6a52f1a9c5e976e811a5ac6317410741b18654b6",
+      "bytes": 212
+    },
+    {
+      "path": "meshes/lf_foot/brushed_aluminium.obj",
+      "sha256": "5ef1614f04098584a4120e669996ec70db1fa35e6ad3094f2f1a46379f0a5bf6",
+      "bytes": 20304
+    },
+    {
+      "path": "meshes/lf_foot/brushed_aluminium.png",
+      "sha256": "37d133ad049b30545d9791c242c495d357a0d69d9d7b72059d569005e6899d9a",
+      "bytes": 1425
+    },
+    {
+      "path": "meshes/lf_foot/foot_amber.mtl",
+      "sha256": "4ed8a8129e375d33f2d6477f65ce1cf79fa60465c644839f94d421d689b0b8c0",
+      "bytes": 198
+    },
+    {
+      "path": "meshes/lf_foot/foot_amber.obj",
+      "sha256": "a275870a2a5b7e75b82fa7a6bb683b29c517380a727e814f33276322e82467d9",
+      "bytes": 26138
+    },
+    {
+      "path": "meshes/lf_foot/foot_amber.png",
+      "sha256": "6a4f16aac6c1599cb8c577cf7f93a7ada7853190dadde895d3e30c1ee10de625",
+      "bytes": 15062
+    },
+    {
+      "path": "meshes/lf_foot/weathered_rubber.mtl",
+      "sha256": "ff7b3c29da6b54e349ff9df422d3896e98fa0bf4f5d9de0dac0ed9acb4c171fa",
+      "bytes": 210
+    },
+    {
+      "path": "meshes/lf_foot/weathered_rubber.obj",
+      "sha256": "2e9453a2154b048b867412e7f14f534735d4279b5d07b018237e0598456ed52e",
+      "bytes": 46159
+    },
+    {
+      "path": "meshes/lf_foot/weathered_rubber.png",
+      "sha256": "81355cd8cd3e3db2f7183fd266991e7ce271702948ac59c8091e393f6b09cd4f",
+      "bytes": 9578
+    },
+    {
+      "path": "meshes/lf_hip/black_anodized_metal.mtl",
+      "sha256": "6725f5738ba89691420ffad37d9ca87ac92b28573bc03f5d919b61bf1bb99086",
+      "bytes": 218
+    },
+    {
+      "path": "meshes/lf_hip/black_anodized_metal.obj",
+      "sha256": "845dc54cbd6560cd0ae0eff01074d569e40ae9da7bcfd6e15206e4afcc32e437",
+      "bytes": 76605
+    },
+    {
+      "path": "meshes/lf_hip/black_anodized_metal.png",
+      "sha256": "14c521add4abb0084220551b1f963a62a34649422756648a2ea9d9497ed7084b",
+      "bytes": 1220
+    },
+    {
+      "path": "meshes/lf_hip/brushed_aluminium.mtl",
+      "sha256": "d1bb5dfcafa436c2b3af798f6a52f1a9c5e976e811a5ac6317410741b18654b6",
+      "bytes": 212
+    },
+    {
+      "path": "meshes/lf_hip/brushed_aluminium.obj",
+      "sha256": "193f826f43c4d3488e65aa414aacfd8654b6533d71a59551e8084b35db6f5942",
+      "bytes": 111885
+    },
+    {
+      "path": "meshes/lf_hip/brushed_aluminium.png",
+      "sha256": "37d133ad049b30545d9791c242c495d357a0d69d9d7b72059d569005e6899d9a",
+      "bytes": 1425
+    },
+    {
+      "path": "meshes/lf_hip/olive_powdercoat.mtl",
+      "sha256": "f9e122828eb23a9f141b0107b3785946815ffd82fd4acc5468b8ccab2c2aed24",
+      "bytes": 210
+    },
+    {
+      "path": "meshes/lf_hip/olive_powdercoat.obj",
+      "sha256": "3e7442c19c7e1b79d2cfe68b355e5e4061b98a9b392f534df489b39cccf79663",
+      "bytes": 31158
+    },
+    {
+      "path": "meshes/lf_hip/olive_powdercoat.png",
+      "sha256": "a8bde05d5273866dbd9b52ca774a024851d31897ee26099346e1423f231fa063",
+      "bytes": 61458
+    },
+    {
+      "path": "meshes/lf_hip/weathered_rubber.mtl",
+      "sha256": "ff7b3c29da6b54e349ff9df422d3896e98fa0bf4f5d9de0dac0ed9acb4c171fa",
+      "bytes": 210
+    },
+    {
+      "path": "meshes/lf_hip/weathered_rubber.obj",
+      "sha256": "ac3b1b4749b7e5e5317945a6c91a2d9df597d2ccb087a1feaa1235f902127e3d",
+      "bytes": 141094
+    },
+    {
+      "path": "meshes/lf_hip/weathered_rubber.png",
+      "sha256": "81355cd8cd3e3db2f7183fd266991e7ce271702948ac59c8091e393f6b09cd4f",
+      "bytes": 9578
+    },
+    {
+      "path": "meshes/lf_lowerleg/black_anodized_metal.mtl",
+      "sha256": "6725f5738ba89691420ffad37d9ca87ac92b28573bc03f5d919b61bf1bb99086",
+      "bytes": 218
+    },
+    {
+      "path": "meshes/lf_lowerleg/black_anodized_metal.obj",
+      "sha256": "cdd489e92111aa4b4c9108f2fdbdc00c245fe5bdf5922639d70f3aee67469fb5",
+      "bytes": 31183
+    },
+    {
+      "path": "meshes/lf_lowerleg/black_anodized_metal.png",
+      "sha256": "14c521add4abb0084220551b1f963a62a34649422756648a2ea9d9497ed7084b",
+      "bytes": 1220
+    },
+    {
+      "path": "meshes/lf_lowerleg/brushed_aluminium.mtl",
+      "sha256": "d1bb5dfcafa436c2b3af798f6a52f1a9c5e976e811a5ac6317410741b18654b6",
+      "bytes": 212
+    },
+    {
+      "path": "meshes/lf_lowerleg/brushed_aluminium.obj",
+      "sha256": "8e3cc27ea0375e2645dbefc17cfb42819856007a2d49b17c94a5ed3813f563d0",
+      "bytes": 19348
+    },
+    {
+      "path": "meshes/lf_lowerleg/brushed_aluminium.png",
+      "sha256": "37d133ad049b30545d9791c242c495d357a0d69d9d7b72059d569005e6899d9a",
+      "bytes": 1425
+    },
+    {
+      "path": "meshes/lf_lowerleg/carbon_composite_twill.mtl",
+      "sha256": "07210d1bdae611c72549694296bb2eac7d44c46e4ce4749f707a46c847392a8f",
+      "bytes": 222
+    },
+    {
+      "path": "meshes/lf_lowerleg/carbon_composite_twill.obj",
+      "sha256": "5803b4efaad1345f49ac2b5df11b4ca60b17fadbda4f8b76a8cd5b47779302a9",
+      "bytes": 31325
+    },
+    {
+      "path": "meshes/lf_lowerleg/carbon_composite_twill.png",
+      "sha256": "553a858d46411cf92a26ed9592c3964e3d4e590d2bc957ed467d8065ac5bda9f",
+      "bytes": 1568
+    },
+    {
+      "path": "meshes/lf_upperleg/brushed_aluminium.mtl",
+      "sha256": "d1bb5dfcafa436c2b3af798f6a52f1a9c5e976e811a5ac6317410741b18654b6",
+      "bytes": 212
+    },
+    {
+      "path": "meshes/lf_upperleg/brushed_aluminium.obj",
+      "sha256": "84d8ea7ed9a7f6453144cb9e3b8a49bcbd4de70a759c7d4810ae8e73ec9fe842",
+      "bytes": 32174
+    },
+    {
+      "path": "meshes/lf_upperleg/brushed_aluminium.png",
+      "sha256": "37d133ad049b30545d9791c242c495d357a0d69d9d7b72059d569005e6899d9a",
+      "bytes": 1425
+    },
+    {
+      "path": "meshes/lf_upperleg/olive_dark_powdercoat.mtl",
+      "sha256": "7287a7bf3e40271c272ea28978e5ab903a49748bc958f20642c023205e11b435",
+      "bytes": 220
+    },
+    {
+      "path": "meshes/lf_upperleg/olive_dark_powdercoat.obj",
+      "sha256": "d650aa57d325d215cc5792f38ed4dcb117ed98031d8b1f1549f61367dd21ebfc",
+      "bytes": 14745
+    },
+    {
+      "path": "meshes/lf_upperleg/olive_dark_powdercoat.png",
+      "sha256": "61ea89c0821a74ef8c6176aa2c85c06e9ea1bbd4165d16e790a2a314355244f3",
+      "bytes": 53908
+    },
+    {
+      "path": "meshes/lf_upperleg/olive_powdercoat.mtl",
+      "sha256": "f9e122828eb23a9f141b0107b3785946815ffd82fd4acc5468b8ccab2c2aed24",
+      "bytes": 210
+    },
+    {
+      "path": "meshes/lf_upperleg/olive_powdercoat.obj",
+      "sha256": "04caf3629ae14fa913a0251bb883c9facbcf8577cb83b51379b9b318bc2d2f41",
+      "bytes": 14801
+    },
+    {
+      "path": "meshes/lf_upperleg/olive_powdercoat.png",
+      "sha256": "a8bde05d5273866dbd9b52ca774a024851d31897ee26099346e1423f231fa063",
+      "bytes": 61458
+    },
+    {
+      "path": "meshes/lh_foot/black_anodized_metal.mtl",
+      "sha256": "6725f5738ba89691420ffad37d9ca87ac92b28573bc03f5d919b61bf1bb99086",
+      "bytes": 218
+    },
+    {
+      "path": "meshes/lh_foot/black_anodized_metal.obj",
+      "sha256": "6e8558ee58d671a71a4c5e62e05825f6c78336f1be5a9432f57ceb28bc0a07a8",
+      "bytes": 31385
+    },
+    {
+      "path": "meshes/lh_foot/black_anodized_metal.png",
+      "sha256": "14c521add4abb0084220551b1f963a62a34649422756648a2ea9d9497ed7084b",
+      "bytes": 1220
+    },
+    {
+      "path": "meshes/lh_foot/brushed_aluminium.mtl",
+      "sha256": "d1bb5dfcafa436c2b3af798f6a52f1a9c5e976e811a5ac6317410741b18654b6",
+      "bytes": 212
+    },
+    {
+      "path": "meshes/lh_foot/brushed_aluminium.obj",
+      "sha256": "100c22e93cf9c4f22be683883a5c6c053f9c0f46a1347e8d473cfaf2d6dd602a",
+      "bytes": 20434
+    },
+    {
+      "path": "meshes/lh_foot/brushed_aluminium.png",
+      "sha256": "37d133ad049b30545d9791c242c495d357a0d69d9d7b72059d569005e6899d9a",
+      "bytes": 1425
+    },
+    {
+      "path": "meshes/lh_foot/foot_amber.mtl",
+      "sha256": "4ed8a8129e375d33f2d6477f65ce1cf79fa60465c644839f94d421d689b0b8c0",
+      "bytes": 198
+    },
+    {
+      "path": "meshes/lh_foot/foot_amber.obj",
+      "sha256": "468f45e60083545fcb1ea87b1d18ed86bb881775023904984bd4b7c213539266",
+      "bytes": 26300
+    },
+    {
+      "path": "meshes/lh_foot/foot_amber.png",
+      "sha256": "6a4f16aac6c1599cb8c577cf7f93a7ada7853190dadde895d3e30c1ee10de625",
+      "bytes": 15062
+    },
+    {
+      "path": "meshes/lh_foot/weathered_rubber.mtl",
+      "sha256": "ff7b3c29da6b54e349ff9df422d3896e98fa0bf4f5d9de0dac0ed9acb4c171fa",
+      "bytes": 210
+    },
+    {
+      "path": "meshes/lh_foot/weathered_rubber.obj",
+      "sha256": "b53d231749bd484dba634a1b6bce6b3446c2dba5819ba29a0eaa2fdd6ba584bf",
+      "bytes": 46399
+    },
+    {
+      "path": "meshes/lh_foot/weathered_rubber.png",
+      "sha256": "81355cd8cd3e3db2f7183fd266991e7ce271702948ac59c8091e393f6b09cd4f",
+      "bytes": 9578
+    },
+    {
+      "path": "meshes/lh_hip/black_anodized_metal.mtl",
+      "sha256": "6725f5738ba89691420ffad37d9ca87ac92b28573bc03f5d919b61bf1bb99086",
+      "bytes": 218
+    },
+    {
+      "path": "meshes/lh_hip/black_anodized_metal.obj",
+      "sha256": "04be3eed22af7d11f1df4f719c7c743dfa6beda743776ab6c59b0a3413aae47f",
+      "bytes": 77067
+    },
+    {
+      "path": "meshes/lh_hip/black_anodized_metal.png",
+      "sha256": "14c521add4abb0084220551b1f963a62a34649422756648a2ea9d9497ed7084b",
+      "bytes": 1220
+    },
+    {
+      "path": "meshes/lh_hip/brushed_aluminium.mtl",
+      "sha256": "d1bb5dfcafa436c2b3af798f6a52f1a9c5e976e811a5ac6317410741b18654b6",
+      "bytes": 212
+    },
+    {
+      "path": "meshes/lh_hip/brushed_aluminium.obj",
+      "sha256": "51f77d946a34efe40f4cd5109acaaa04a35c38aa3423a83d627258672e279e43",
+      "bytes": 112554
+    },
+    {
+      "path": "meshes/lh_hip/brushed_aluminium.png",
+      "sha256": "37d133ad049b30545d9791c242c495d357a0d69d9d7b72059d569005e6899d9a",
+      "bytes": 1425
+    },
+    {
+      "path": "meshes/lh_hip/olive_powdercoat.mtl",
+      "sha256": "f9e122828eb23a9f141b0107b3785946815ffd82fd4acc5468b8ccab2c2aed24",
+      "bytes": 210
+    },
+    {
+      "path": "meshes/lh_hip/olive_powdercoat.obj",
+      "sha256": "b0af092622f2c472f320632d11b360f3d45d8258e7af796a22273cc4cc58e6c7",
+      "bytes": 31354
+    },
+    {
+      "path": "meshes/lh_hip/olive_powdercoat.png",
+      "sha256": "a8bde05d5273866dbd9b52ca774a024851d31897ee26099346e1423f231fa063",
+      "bytes": 61458
+    },
+    {
+      "path": "meshes/lh_hip/weathered_rubber.mtl",
+      "sha256": "ff7b3c29da6b54e349ff9df422d3896e98fa0bf4f5d9de0dac0ed9acb4c171fa",
+      "bytes": 210
+    },
+    {
+      "path": "meshes/lh_hip/weathered_rubber.obj",
+      "sha256": "1044c04cd48ac02e5fd2aaa9d407f5cf065b843ce7cf54cbfcc16cf8b3bc7cdc",
+      "bytes": 141921
+    },
+    {
+      "path": "meshes/lh_hip/weathered_rubber.png",
+      "sha256": "81355cd8cd3e3db2f7183fd266991e7ce271702948ac59c8091e393f6b09cd4f",
+      "bytes": 9578
+    },
+    {
+      "path": "meshes/lh_lowerleg/black_anodized_metal.mtl",
+      "sha256": "6725f5738ba89691420ffad37d9ca87ac92b28573bc03f5d919b61bf1bb99086",
+      "bytes": 218
+    },
+    {
+      "path": "meshes/lh_lowerleg/black_anodized_metal.obj",
+      "sha256": "bd63be91ea1cd26cb08561f0219b9a5b6a3b450cfa5b774094d89dc07d77b0d6",
+      "bytes": 31435
+    },
+    {
+      "path": "meshes/lh_lowerleg/black_anodized_metal.png",
+      "sha256": "14c521add4abb0084220551b1f963a62a34649422756648a2ea9d9497ed7084b",
+      "bytes": 1220
+    },
+    {
+      "path": "meshes/lh_lowerleg/brushed_aluminium.mtl",
+      "sha256": "d1bb5dfcafa436c2b3af798f6a52f1a9c5e976e811a5ac6317410741b18654b6",
+      "bytes": 212
+    },
+    {
+      "path": "meshes/lh_lowerleg/brushed_aluminium.obj",
+      "sha256": "bfff825fe2d036bbbd8180fe3d3e2d367f9d1b7c4579028242511310f3f95172",
+      "bytes": 19472
+    },
+    {
+      "path": "meshes/lh_lowerleg/brushed_aluminium.png",
+      "sha256": "37d133ad049b30545d9791c242c495d357a0d69d9d7b72059d569005e6899d9a",
+      "bytes": 1425
+    },
+    {
+      "path": "meshes/lh_lowerleg/carbon_composite_twill.mtl",
+      "sha256": "07210d1bdae611c72549694296bb2eac7d44c46e4ce4749f707a46c847392a8f",
+      "bytes": 222
+    },
+    {
+      "path": "meshes/lh_lowerleg/carbon_composite_twill.obj",
+      "sha256": "68546bff63e7072bb3e71bfde9aadb13d454b365099c35b1ab4159e9e09acd9a",
+      "bytes": 31529
+    },
+    {
+      "path": "meshes/lh_lowerleg/carbon_composite_twill.png",
+      "sha256": "553a858d46411cf92a26ed9592c3964e3d4e590d2bc957ed467d8065ac5bda9f",
+      "bytes": 1568
+    },
+    {
+      "path": "meshes/lh_upperleg/brushed_aluminium.mtl",
+      "sha256": "d1bb5dfcafa436c2b3af798f6a52f1a9c5e976e811a5ac6317410741b18654b6",
+      "bytes": 212
+    },
+    {
+      "path": "meshes/lh_upperleg/brushed_aluminium.obj",
+      "sha256": "f238384c7b5dd7c11d0463c3d49cc065dde8851f092654df8a6d27ad36f4fd06",
+      "bytes": 32368
+    },
+    {
+      "path": "meshes/lh_upperleg/brushed_aluminium.png",
+      "sha256": "37d133ad049b30545d9791c242c495d357a0d69d9d7b72059d569005e6899d9a",
+      "bytes": 1425
+    },
+    {
+      "path": "meshes/lh_upperleg/olive_dark_powdercoat.mtl",
+      "sha256": "7287a7bf3e40271c272ea28978e5ab903a49748bc958f20642c023205e11b435",
+      "bytes": 220
+    },
+    {
+      "path": "meshes/lh_upperleg/olive_dark_powdercoat.obj",
+      "sha256": "9e59de60bd13d94913f2d69e94cba51d7bfbdbc9c37d14db9408bc8b1dba6ef3",
+      "bytes": 14847
+    },
+    {
+      "path": "meshes/lh_upperleg/olive_dark_powdercoat.png",
+      "sha256": "61ea89c0821a74ef8c6176aa2c85c06e9ea1bbd4165d16e790a2a314355244f3",
+      "bytes": 53908
+    },
+    {
+      "path": "meshes/lh_upperleg/olive_powdercoat.mtl",
+      "sha256": "f9e122828eb23a9f141b0107b3785946815ffd82fd4acc5468b8ccab2c2aed24",
+      "bytes": 210
+    },
+    {
+      "path": "meshes/lh_upperleg/olive_powdercoat.obj",
+      "sha256": "1f95eeb667047aa79c4b3a37d39616f5978697afd2dc99a709b8f9a2fd4088a9",
+      "bytes": 14915
+    },
+    {
+      "path": "meshes/lh_upperleg/olive_powdercoat.png",
+      "sha256": "a8bde05d5273866dbd9b52ca774a024851d31897ee26099346e1423f231fa063",
+      "bytes": 61458
+    },
+    {
+      "path": "meshes/rf_foot/black_anodized_metal.mtl",
+      "sha256": "6725f5738ba89691420ffad37d9ca87ac92b28573bc03f5d919b61bf1bb99086",
+      "bytes": 218
+    },
+    {
+      "path": "meshes/rf_foot/black_anodized_metal.obj",
+      "sha256": "0f2479d116e0ec634f4b4bc674487cf00769e5f8de7ca2b2a2b1d36645eac66f",
+      "bytes": 31191
+    },
+    {
+      "path": "meshes/rf_foot/black_anodized_metal.png",
+      "sha256": "14c521add4abb0084220551b1f963a62a34649422756648a2ea9d9497ed7084b",
+      "bytes": 1220
+    },
+    {
+      "path": "meshes/rf_foot/brushed_aluminium.mtl",
+      "sha256": "d1bb5dfcafa436c2b3af798f6a52f1a9c5e976e811a5ac6317410741b18654b6",
+      "bytes": 212
+    },
+    {
+      "path": "meshes/rf_foot/brushed_aluminium.obj",
+      "sha256": "b8dfa6890c06d28ce4fa5c7bd900e5f76aeebc7d0523a248aa0325804ce35bfa",
+      "bytes": 20434
+    },
+    {
+      "path": "meshes/rf_foot/brushed_aluminium.png",
+      "sha256": "37d133ad049b30545d9791c242c495d357a0d69d9d7b72059d569005e6899d9a",
+      "bytes": 1425
+    },
+    {
+      "path": "meshes/rf_foot/foot_amber.mtl",
+      "sha256": "4ed8a8129e375d33f2d6477f65ce1cf79fa60465c644839f94d421d689b0b8c0",
+      "bytes": 198
+    },
+    {
+      "path": "meshes/rf_foot/foot_amber.obj",
+      "sha256": "4fa4f29f6625c5a8befa1d082ade7bf1930e14d595ea4708929824589bfb24db",
+      "bytes": 26464
+    },
+    {
+      "path": "meshes/rf_foot/foot_amber.png",
+      "sha256": "6a4f16aac6c1599cb8c577cf7f93a7ada7853190dadde895d3e30c1ee10de625",
+      "bytes": 15062
+    },
+    {
+      "path": "meshes/rf_foot/weathered_rubber.mtl",
+      "sha256": "ff7b3c29da6b54e349ff9df422d3896e98fa0bf4f5d9de0dac0ed9acb4c171fa",
+      "bytes": 210
+    },
+    {
+      "path": "meshes/rf_foot/weathered_rubber.obj",
+      "sha256": "0ff5467d824e7ddca078331c8468627048aed85a04f1cfc7d3846237265341fd",
+      "bytes": 46255
+    },
+    {
+      "path": "meshes/rf_foot/weathered_rubber.png",
+      "sha256": "81355cd8cd3e3db2f7183fd266991e7ce271702948ac59c8091e393f6b09cd4f",
+      "bytes": 9578
+    },
+    {
+      "path": "meshes/rf_hip/black_anodized_metal.mtl",
+      "sha256": "6725f5738ba89691420ffad37d9ca87ac92b28573bc03f5d919b61bf1bb99086",
+      "bytes": 218
+    },
+    {
+      "path": "meshes/rf_hip/black_anodized_metal.obj",
+      "sha256": "6a2254558fd9fd7c8521d14b07406679497fae6594c0f4cab4a525be3e68562d",
+      "bytes": 76705
+    },
+    {
+      "path": "meshes/rf_hip/black_anodized_metal.png",
+      "sha256": "14c521add4abb0084220551b1f963a62a34649422756648a2ea9d9497ed7084b",
+      "bytes": 1220
+    },
+    {
+      "path": "meshes/rf_hip/brushed_aluminium.mtl",
+      "sha256": "d1bb5dfcafa436c2b3af798f6a52f1a9c5e976e811a5ac6317410741b18654b6",
+      "bytes": 212
+    },
+    {
+      "path": "meshes/rf_hip/brushed_aluminium.obj",
+      "sha256": "47bbb2db6af64e18323ce26d3d9c3c84c16dc864ea214da51b3d0e6f69a334b2",
+      "bytes": 112545
+    },
+    {
+      "path": "meshes/rf_hip/brushed_aluminium.png",
+      "sha256": "37d133ad049b30545d9791c242c495d357a0d69d9d7b72059d569005e6899d9a",
+      "bytes": 1425
+    },
+    {
+      "path": "meshes/rf_hip/olive_powdercoat.mtl",
+      "sha256": "f9e122828eb23a9f141b0107b3785946815ffd82fd4acc5468b8ccab2c2aed24",
+      "bytes": 210
+    },
+    {
+      "path": "meshes/rf_hip/olive_powdercoat.obj",
+      "sha256": "b413c1c66cb97aec8ac49819e97ab58df5d802e19084e2de547066e690850de9",
+      "bytes": 31352
+    },
+    {
+      "path": "meshes/rf_hip/olive_powdercoat.png",
+      "sha256": "a8bde05d5273866dbd9b52ca774a024851d31897ee26099346e1423f231fa063",
+      "bytes": 61458
+    },
+    {
+      "path": "meshes/rf_hip/weathered_rubber.mtl",
+      "sha256": "ff7b3c29da6b54e349ff9df422d3896e98fa0bf4f5d9de0dac0ed9acb4c171fa",
+      "bytes": 210
+    },
+    {
+      "path": "meshes/rf_hip/weathered_rubber.obj",
+      "sha256": "966b021ffde46c50aa2138eb598e5cc609b364b44134cb7eeb335eb20a4bfbf7",
+      "bytes": 141920
+    },
+    {
+      "path": "meshes/rf_hip/weathered_rubber.png",
+      "sha256": "81355cd8cd3e3db2f7183fd266991e7ce271702948ac59c8091e393f6b09cd4f",
+      "bytes": 9578
+    },
+    {
+      "path": "meshes/rf_lowerleg/black_anodized_metal.mtl",
+      "sha256": "6725f5738ba89691420ffad37d9ca87ac92b28573bc03f5d919b61bf1bb99086",
+      "bytes": 218
+    },
+    {
+      "path": "meshes/rf_lowerleg/black_anodized_metal.obj",
+      "sha256": "6120befd916d7c2a84913750dea07279b2597f19593a7ffcba3c21485aae1d27",
+      "bytes": 31183
+    },
+    {
+      "path": "meshes/rf_lowerleg/black_anodized_metal.png",
+      "sha256": "14c521add4abb0084220551b1f963a62a34649422756648a2ea9d9497ed7084b",
+      "bytes": 1220
+    },
+    {
+      "path": "meshes/rf_lowerleg/brushed_aluminium.mtl",
+      "sha256": "d1bb5dfcafa436c2b3af798f6a52f1a9c5e976e811a5ac6317410741b18654b6",
+      "bytes": 212
+    },
+    {
+      "path": "meshes/rf_lowerleg/brushed_aluminium.obj",
+      "sha256": "1dccc5e009368cf6d883be13e639e06ecfca5a90e5c7412f60e0a844afcd7c4e",
+      "bytes": 19466
+    },
+    {
+      "path": "meshes/rf_lowerleg/brushed_aluminium.png",
+      "sha256": "37d133ad049b30545d9791c242c495d357a0d69d9d7b72059d569005e6899d9a",
+      "bytes": 1425
+    },
+    {
+      "path": "meshes/rf_lowerleg/carbon_composite_twill.mtl",
+      "sha256": "07210d1bdae611c72549694296bb2eac7d44c46e4ce4749f707a46c847392a8f",
+      "bytes": 222
+    },
+    {
+      "path": "meshes/rf_lowerleg/carbon_composite_twill.obj",
+      "sha256": "59cf1ca9b9311467e9bdf68d4020932386944c63157e7e78b084754302e99444",
+      "bytes": 31325
+    },
+    {
+      "path": "meshes/rf_lowerleg/carbon_composite_twill.png",
+      "sha256": "553a858d46411cf92a26ed9592c3964e3d4e590d2bc957ed467d8065ac5bda9f",
+      "bytes": 1568
+    },
+    {
+      "path": "meshes/rf_upperleg/brushed_aluminium.mtl",
+      "sha256": "d1bb5dfcafa436c2b3af798f6a52f1a9c5e976e811a5ac6317410741b18654b6",
+      "bytes": 212
+    },
+    {
+      "path": "meshes/rf_upperleg/brushed_aluminium.obj",
+      "sha256": "1033f99f893b26e2d285b7c9c641c245a26e7c2b2e533165372eff79e038f0cc",
+      "bytes": 32372
+    },
+    {
+      "path": "meshes/rf_upperleg/brushed_aluminium.png",
+      "sha256": "37d133ad049b30545d9791c242c495d357a0d69d9d7b72059d569005e6899d9a",
+      "bytes": 1425
+    },
+    {
+      "path": "meshes/rf_upperleg/olive_dark_powdercoat.mtl",
+      "sha256": "7287a7bf3e40271c272ea28978e5ab903a49748bc958f20642c023205e11b435",
+      "bytes": 220
+    },
+    {
+      "path": "meshes/rf_upperleg/olive_dark_powdercoat.obj",
+      "sha256": "8aa908593f5caa0ed538f219dfb11c5ef027729363a842d6eb9774b043ad1662",
+      "bytes": 14841
+    },
+    {
+      "path": "meshes/rf_upperleg/olive_dark_powdercoat.png",
+      "sha256": "61ea89c0821a74ef8c6176aa2c85c06e9ea1bbd4165d16e790a2a314355244f3",
+      "bytes": 53908
+    },
+    {
+      "path": "meshes/rf_upperleg/olive_powdercoat.mtl",
+      "sha256": "f9e122828eb23a9f141b0107b3785946815ffd82fd4acc5468b8ccab2c2aed24",
+      "bytes": 210
+    },
+    {
+      "path": "meshes/rf_upperleg/olive_powdercoat.obj",
+      "sha256": "39b8efb126df735040051ed1038a194f1285c38540f8a1fa639841adb822d229",
+      "bytes": 14801
+    },
+    {
+      "path": "meshes/rf_upperleg/olive_powdercoat.png",
+      "sha256": "a8bde05d5273866dbd9b52ca774a024851d31897ee26099346e1423f231fa063",
+      "bytes": 61458
+    },
+    {
+      "path": "meshes/rh_foot/black_anodized_metal.mtl",
+      "sha256": "6725f5738ba89691420ffad37d9ca87ac92b28573bc03f5d919b61bf1bb99086",
+      "bytes": 218
+    },
+    {
+      "path": "meshes/rh_foot/black_anodized_metal.obj",
+      "sha256": "90a7a4c7ddd1ecabff35eb3794d4370120081477fd8ef36aa8177e7c67790485",
+      "bytes": 31385
+    },
+    {
+      "path": "meshes/rh_foot/black_anodized_metal.png",
+      "sha256": "14c521add4abb0084220551b1f963a62a34649422756648a2ea9d9497ed7084b",
+      "bytes": 1220
+    },
+    {
+      "path": "meshes/rh_foot/brushed_aluminium.mtl",
+      "sha256": "d1bb5dfcafa436c2b3af798f6a52f1a9c5e976e811a5ac6317410741b18654b6",
+      "bytes": 212
+    },
+    {
+      "path": "meshes/rh_foot/brushed_aluminium.obj",
+      "sha256": "3ec3e8d7091a50570b1347a86267a5590bafa25ce65aeb8ea01b39e7c023db1e",
+      "bytes": 20564
+    },
+    {
+      "path": "meshes/rh_foot/brushed_aluminium.png",
+      "sha256": "37d133ad049b30545d9791c242c495d357a0d69d9d7b72059d569005e6899d9a",
+      "bytes": 1425
+    },
+    {
+      "path": "meshes/rh_foot/foot_amber.mtl",
+      "sha256": "4ed8a8129e375d33f2d6477f65ce1cf79fa60465c644839f94d421d689b0b8c0",
+      "bytes": 198
+    },
+    {
+      "path": "meshes/rh_foot/foot_amber.obj",
+      "sha256": "31e2f0bf9eedc07a4ba69b75f0ee138510aec920da678cc7f4e52236c26f03ad",
+      "bytes": 26626
+    },
+    {
+      "path": "meshes/rh_foot/foot_amber.png",
+      "sha256": "6a4f16aac6c1599cb8c577cf7f93a7ada7853190dadde895d3e30c1ee10de625",
+      "bytes": 15062
+    },
+    {
+      "path": "meshes/rh_foot/weathered_rubber.mtl",
+      "sha256": "ff7b3c29da6b54e349ff9df422d3896e98fa0bf4f5d9de0dac0ed9acb4c171fa",
+      "bytes": 210
+    },
+    {
+      "path": "meshes/rh_foot/weathered_rubber.obj",
+      "sha256": "ac6ace8e32c30c89eaab7b0465f63b6b3a5de4942b3659403a0dcdd49e174373",
+      "bytes": 46495
+    },
+    {
+      "path": "meshes/rh_foot/weathered_rubber.png",
+      "sha256": "81355cd8cd3e3db2f7183fd266991e7ce271702948ac59c8091e393f6b09cd4f",
+      "bytes": 9578
+    },
+    {
+      "path": "meshes/rh_hip/black_anodized_metal.mtl",
+      "sha256": "6725f5738ba89691420ffad37d9ca87ac92b28573bc03f5d919b61bf1bb99086",
+      "bytes": 218
+    },
+    {
+      "path": "meshes/rh_hip/black_anodized_metal.obj",
+      "sha256": "95c89e2a7bc31ffc9bf36322f0c868e0000e66964d75256b4762e9cae252aef3",
+      "bytes": 77167
+    },
+    {
+      "path": "meshes/rh_hip/black_anodized_metal.png",
+      "sha256": "14c521add4abb0084220551b1f963a62a34649422756648a2ea9d9497ed7084b",
+      "bytes": 1220
+    },
+    {
+      "path": "meshes/rh_hip/brushed_aluminium.mtl",
+      "sha256": "d1bb5dfcafa436c2b3af798f6a52f1a9c5e976e811a5ac6317410741b18654b6",
+      "bytes": 212
+    },
+    {
+      "path": "meshes/rh_hip/brushed_aluminium.obj",
+      "sha256": "276fe118ea3b83bbc19cf589697ae97a0f2b6928c6e7fb33b232e3490357d46f",
+      "bytes": 113214
+    },
+    {
+      "path": "meshes/rh_hip/brushed_aluminium.png",
+      "sha256": "37d133ad049b30545d9791c242c495d357a0d69d9d7b72059d569005e6899d9a",
+      "bytes": 1425
+    },
+    {
+      "path": "meshes/rh_hip/olive_powdercoat.mtl",
+      "sha256": "f9e122828eb23a9f141b0107b3785946815ffd82fd4acc5468b8ccab2c2aed24",
+      "bytes": 210
+    },
+    {
+      "path": "meshes/rh_hip/olive_powdercoat.obj",
+      "sha256": "5ff8adb83375bba6cd7d5ce0a9c95c3c1259c74dbd5fead50adf756955f6e49b",
+      "bytes": 31548
+    },
+    {
+      "path": "meshes/rh_hip/olive_powdercoat.png",
+      "sha256": "a8bde05d5273866dbd9b52ca774a024851d31897ee26099346e1423f231fa063",
+      "bytes": 61458
+    },
+    {
+      "path": "meshes/rh_hip/weathered_rubber.mtl",
+      "sha256": "ff7b3c29da6b54e349ff9df422d3896e98fa0bf4f5d9de0dac0ed9acb4c171fa",
+      "bytes": 210
+    },
+    {
+      "path": "meshes/rh_hip/weathered_rubber.obj",
+      "sha256": "ea74803d58c99018c2c1c3573ff95eeadc654b69d7941ba9fc85823ee991a920",
+      "bytes": 142747
+    },
+    {
+      "path": "meshes/rh_hip/weathered_rubber.png",
+      "sha256": "81355cd8cd3e3db2f7183fd266991e7ce271702948ac59c8091e393f6b09cd4f",
+      "bytes": 9578
+    },
+    {
+      "path": "meshes/rh_lowerleg/black_anodized_metal.mtl",
+      "sha256": "6725f5738ba89691420ffad37d9ca87ac92b28573bc03f5d919b61bf1bb99086",
+      "bytes": 218
+    },
+    {
+      "path": "meshes/rh_lowerleg/black_anodized_metal.obj",
+      "sha256": "89f36f716918e41fc66cc18fb91a83cad83cf61a792dddbb6e661723e9b372f3",
+      "bytes": 31435
+    },
+    {
+      "path": "meshes/rh_lowerleg/black_anodized_metal.png",
+      "sha256": "14c521add4abb0084220551b1f963a62a34649422756648a2ea9d9497ed7084b",
+      "bytes": 1220
+    },
+    {
+      "path": "meshes/rh_lowerleg/brushed_aluminium.mtl",
+      "sha256": "d1bb5dfcafa436c2b3af798f6a52f1a9c5e976e811a5ac6317410741b18654b6",
+      "bytes": 212
+    },
+    {
+      "path": "meshes/rh_lowerleg/brushed_aluminium.obj",
+      "sha256": "5bd1aba4f97129e9407cdfd1099a1a5775099142f35ad603227f3dd0ec65805c",
+      "bytes": 19594
+    },
+    {
+      "path": "meshes/rh_lowerleg/brushed_aluminium.png",
+      "sha256": "37d133ad049b30545d9791c242c495d357a0d69d9d7b72059d569005e6899d9a",
+      "bytes": 1425
+    },
+    {
+      "path": "meshes/rh_lowerleg/carbon_composite_twill.mtl",
+      "sha256": "07210d1bdae611c72549694296bb2eac7d44c46e4ce4749f707a46c847392a8f",
+      "bytes": 222
+    },
+    {
+      "path": "meshes/rh_lowerleg/carbon_composite_twill.obj",
+      "sha256": "3dbd82ef12410dbea09ef8965eec94e4060542764518cde24b034df901099b9d",
+      "bytes": 31529
+    },
+    {
+      "path": "meshes/rh_lowerleg/carbon_composite_twill.png",
+      "sha256": "553a858d46411cf92a26ed9592c3964e3d4e590d2bc957ed467d8065ac5bda9f",
+      "bytes": 1568
+    },
+    {
+      "path": "meshes/rh_upperleg/brushed_aluminium.mtl",
+      "sha256": "d1bb5dfcafa436c2b3af798f6a52f1a9c5e976e811a5ac6317410741b18654b6",
+      "bytes": 212
+    },
+    {
+      "path": "meshes/rh_upperleg/brushed_aluminium.obj",
+      "sha256": "7bf871d4ab3163146c80dfbe0de76a405882a497c0eceaf5a4485e1419d8a0de",
+      "bytes": 32566
+    },
+    {
+      "path": "meshes/rh_upperleg/brushed_aluminium.png",
+      "sha256": "37d133ad049b30545d9791c242c495d357a0d69d9d7b72059d569005e6899d9a",
+      "bytes": 1425
+    },
+    {
+      "path": "meshes/rh_upperleg/olive_dark_powdercoat.mtl",
+      "sha256": "7287a7bf3e40271c272ea28978e5ab903a49748bc958f20642c023205e11b435",
+      "bytes": 220
+    },
+    {
+      "path": "meshes/rh_upperleg/olive_dark_powdercoat.obj",
+      "sha256": "7918d9a49a1c52d732bf26751180ee53204dfeef4a898eb113c5e67f64b06162",
+      "bytes": 14943
+    },
+    {
+      "path": "meshes/rh_upperleg/olive_dark_powdercoat.png",
+      "sha256": "61ea89c0821a74ef8c6176aa2c85c06e9ea1bbd4165d16e790a2a314355244f3",
+      "bytes": 53908
+    },
+    {
+      "path": "meshes/rh_upperleg/olive_powdercoat.mtl",
+      "sha256": "f9e122828eb23a9f141b0107b3785946815ffd82fd4acc5468b8ccab2c2aed24",
+      "bytes": 210
+    },
+    {
+      "path": "meshes/rh_upperleg/olive_powdercoat.obj",
+      "sha256": "f48f6f03a9af9ef7c963f3cb017cae71bd689ad9958ffee956942287fed6a091",
+      "bytes": 14915
+    },
+    {
+      "path": "meshes/rh_upperleg/olive_powdercoat.png",
+      "sha256": "a8bde05d5273866dbd9b52ca774a024851d31897ee26099346e1423f231fa063",
+      "bytes": 61458
+    }
+  ]
+}

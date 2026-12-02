@@ -1,29 +1,31 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://ros.org/wiki/xacro">
   <!-- One system owns all leg interfaces. Limits come from the robot model. -->
-  <xacro:macro name="effort_joint" params="name effort_limit">
+  <xacro:macro name="effort_joint" params="name effort_limit initial_position:=0.0">
     <joint name="${name}">
       <command_interface name="effort">
         <param name="min">${-effort_limit}</param>
         <param name="max">${effort_limit}</param>
       </command_interface>
-      <state_interface name="position"><param name="initial_value">0.0</param></state_interface>
+      <state_interface name="position"><param name="initial_value">${initial_position}</param></state_interface>
       <state_interface name="velocity"><param name="initial_value">0.0</param></state_interface>
       <state_interface name="effort"/>
     </joint>
   </xacro:macro>
-  <xacro:macro name="leg_ros2_control_joints" params="prefix effort_limit">
-    <xacro:effort_joint name="${prefix}_haa_joint" effort_limit="${effort_limit}"/>
-    <xacro:effort_joint name="${prefix}_hfe_joint" effort_limit="${effort_limit}"/>
-    <xacro:effort_joint name="${prefix}_kfe_joint" effort_limit="${effort_limit}"/>
+  <xacro:macro name="leg_ros2_control_joints" params="prefix effort_limit haa_initial:=0.0 hfe_initial:=0.0 kfe_initial:=0.0">
+    <xacro:effort_joint name="${prefix}_haa_joint" effort_limit="${effort_limit}" initial_position="${haa_initial}"/>
+    <xacro:effort_joint name="${prefix}_hfe_joint" effort_limit="${effort_limit}" initial_position="${hfe_initial}"/>
+    <xacro:effort_joint name="${prefix}_kfe_joint" effort_limit="${effort_limit}" initial_position="${kfe_initial}"/>
   </xacro:macro>
-  <xacro:macro name="quadruped_ros2_control" params="effort_limit imu_name:='' imu_frame:='' hardware_plugin:='gz_ros2_control/GazeboSimSystem'">
+  <!-- Initial positions are robot data. Mirrored HAA values avoid duplicating a
+       complete hardware system for robots with a nonzero starting posture. -->
+  <xacro:macro name="quadruped_ros2_control" params="effort_limit imu_name:='' imu_frame:='' hardware_plugin:='gz_ros2_control/GazeboSimSystem' left_haa_initial:=0.0 right_haa_initial:=0.0 hfe_initial:=0.0 kfe_initial:=0.0">
     <ros2_control name="quadruped_system" type="system">
       <hardware><plugin>${hardware_plugin}</plugin></hardware>
-      <xacro:leg_ros2_control_joints prefix="lf" effort_limit="${effort_limit}"/>
-      <xacro:leg_ros2_control_joints prefix="lh" effort_limit="${effort_limit}"/>
-      <xacro:leg_ros2_control_joints prefix="rf" effort_limit="${effort_limit}"/>
-      <xacro:leg_ros2_control_joints prefix="rh" effort_limit="${effort_limit}"/>
+      <xacro:leg_ros2_control_joints prefix="lf" effort_limit="${effort_limit}" haa_initial="${left_haa_initial}" hfe_initial="${hfe_initial}" kfe_initial="${kfe_initial}"/>
+      <xacro:leg_ros2_control_joints prefix="lh" effort_limit="${effort_limit}" haa_initial="${left_haa_initial}" hfe_initial="${hfe_initial}" kfe_initial="${kfe_initial}"/>
+      <xacro:leg_ros2_control_joints prefix="rf" effort_limit="${effort_limit}" haa_initial="${right_haa_initial}" hfe_initial="${hfe_initial}" kfe_initial="${kfe_initial}"/>
+      <xacro:leg_ros2_control_joints prefix="rh" effort_limit="${effort_limit}" haa_initial="${right_haa_initial}" hfe_initial="${hfe_initial}" kfe_initial="${kfe_initial}"/>
       <xacro:if value="${imu_name != ''}">
         <sensor name="${imu_name}">
           <param name="frame_id">${imu_frame}</param>

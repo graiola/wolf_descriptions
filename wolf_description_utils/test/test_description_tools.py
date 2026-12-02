@@ -32,7 +32,7 @@ def description_index(tmp_path, monkeypatch):
     monkeypatch.setenv("AMENT_PREFIX_PATH", str(tmp_path))
 
 
-@pytest.mark.parametrize("robot,effort", [("spot", 50), ("go1", 23.7)])
+@pytest.mark.parametrize("robot,effort", [("spot", 50), ("go1", 23.7), ("vision60", 200)])
 @pytest.mark.parametrize("sensors", ["false", "true"])
 def test_quadruped_interfaces_match_the_model(description_index, robot, effort, sensors):
     xml = xacro.process_file(str(ROOT / f"{robot}_description/robots/{robot}.urdf.xacro"),
@@ -53,7 +53,7 @@ def test_quadruped_interfaces_match_the_model(description_index, robot, effort, 
     assert model.find(".//plugin[@filename='libgazebo_ros_control.so']") is None
 
 
-@pytest.mark.parametrize("robot", ["spot", "go1"])
+@pytest.mark.parametrize("robot", ["spot", "go1", "vision60"])
 @pytest.mark.parametrize("sensors", ["false", "true"])
 def test_geometry_mode_preserves_the_physical_model(description_index, robot, sensors):
     source = str(ROOT / f"{robot}_description/robots/{robot}.urdf.xacro")
@@ -70,7 +70,7 @@ def test_geometry_mode_preserves_the_physical_model(description_index, robot, se
         actual = {item.get("name"): ET.tostring(item) for item in geometry.findall(tag)}
         assert actual == expected  # Geometry, inertias, limits and sensor frames are unchanged.
     if sensors == "true":
-        assert geometry.find("link[@name='camera_optical_frame']") is not None
+        assert geometry.find("link[@name='%s']" % ("front_camera_optical_frame" if robot == "vision60" else "camera_optical_frame")) is not None
 
 
 @pytest.mark.parametrize("filename", sorted((ROOT / "kinova_description/urdf").glob("*_standalone.xacro")))

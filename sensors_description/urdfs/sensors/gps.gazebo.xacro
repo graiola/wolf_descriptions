@@ -12,7 +12,7 @@
       update_rate    - Update rate of the sensor (Hz).
       frame_id       - Frame ID to be used by the sensor.
   -->
-  <xacro:macro name="gazebo_gps_sensor" params="sensor_name namespace gps_topic velocity_topic update_rate frame_id">
+  <xacro:macro name="gazebo_gps_sensor" params="sensor_name namespace gps_topic velocity_topic update_rate frame_id output_frame_id:=''">
   
     
       <xacro:if value="${namespace == ''}">
@@ -25,14 +25,11 @@
       </xacro:if>
   
     <gazebo reference="${frame_id}">
-      <sensor name="${sensor_name}" type="gps" >
+      <sensor name="${sensor_name}" type="navsat" >
         <always_on>1</always_on>
         <update_rate>${update_rate}</update_rate>
         <topic>${gps_topic_ns}</topic>
-        <gz_frame_id>${gps_frame_id_ns}</gz_frame_id>
-        <gps>
-          <!-- Optionally, include additional sensor-specific parameters here -->
-        </gps>
+        <gz_frame_id>${output_frame_id if output_frame_id else gps_frame_id_ns}</gz_frame_id>
       </sensor>
     </gazebo>
   </xacro:macro>

@@ -17,6 +17,10 @@
         <color rgba="0.2 0.2 0.2 1.0"/>
     </material>
 
+    <material name="dark_grey">
+        <color rgba="0.15 0.15 0.15 1.0"/>
+    </material>
+
     <material name="silver">
         <color rgba="${233/255} ${233/255} ${216/255} 1.0"/>
     </material>

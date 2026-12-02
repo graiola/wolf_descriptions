@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>vision60_description</name>
+  <version>0.3.0</version>
+  <description>Vision60 geometry, sensor mounts, semantic postures and WoLF ROS 2 controller parameters.</description>
+  <maintainer email="graiola@users.noreply.github.com">Gennaro Raiola</maintainer>
+  <license>BSD-3-Clause</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>launch_xml</exec_depend>
+  <exec_depend>wolf_controller</exec_depend>
+  <exec_depend>wolf_description_utils</exec_depend>
+  <exec_depend>sensors_description</exec_depend>
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>python3-yaml</test_depend>
+
+  <export><build_type>ament_cmake</build_type></export>
+</package>

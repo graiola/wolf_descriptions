@@ -22,7 +22,7 @@
         </inertial>
         <visual>
           <geometry>
-            <mesh filename="file://$(find go1_description)/meshes/lidar.dae"/>
+            <mesh filename="package://sensors_description/meshes/velodyne/velodyne.dae"/>
           </geometry>
         </visual>
     </link>

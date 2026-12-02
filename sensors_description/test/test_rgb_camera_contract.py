@@ -79,40 +79,12 @@ def test_production_xacro_declares_rep103_optical_topology():
     )
 
 
-def test_production_xacro_binds_sensor_frame_to_optical_not_map():
-    """F2 / R03-AC3: the sensor must publish its truthful optical frame."""
-    macro = _load_macro_body()
-
-    gz_frame = macro.find(".//gz_frame_id")
-    assert gz_frame is not None, "missing gz_frame_id on the RGB sensor"
-    assert gz_frame.text == "${camera_frame_id}", (
-        f"sensor frame must bind to the declared camera_frame_id, got "
-        f"{gz_frame.text!r}"
-    )
-
-    frame_values = [
-        prop.attrib["value"]
-        for prop in macro.iter(f"{{{XACRO_NS}}}property")
-        if prop.attrib.get("name") == "camera_frame_id"
-    ]
-    assert frame_values, "camera_frame_id property is not declared"
-    for value in frame_values:
-        assert "_optical_frame" in value, (
-            f"camera_frame_id must reference the optical frame, got {value!r}"
-        )
-        assert "map" not in value and "world" not in value, (
-            f"camera_frame_id must not relabel to a map/world frame: {value!r}"
-        )
-
-
-def test_production_xacro_uses_camera_sensor_type():
-    """Verify that the sensor type is set to camera (mono RGB)."""
-    macro = _load_macro_body()
-    sensor = macro.find(".//sensor")
-    assert sensor is not None, "missing sensor element"
-    assert sensor.attrib.get("type") == "camera", (
-        f"expected sensor type 'camera', got '{sensor.attrib.get('type')}'"
-    )
+def test_shared_sensor_binds_the_rendered_optical_frame():
+    """The physical wrapper delegates to the shared sensor-only implementation."""
+    robot = render_camera("robot")
+    assert robot.find(".//gz_frame_id").text == "robot/camera_optical_frame"
+    assert robot.find(".//sensor").attrib["type"] == "camera"
+    assert robot.find(".//sensor/camera/camera_info_topic").text == "robot/camera/camera_info"
 
 
 def test_namespaced_camera_renders_truthful_optical_child_and_sensor_frame():

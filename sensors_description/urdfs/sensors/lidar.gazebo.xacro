@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://ros.org/wiki/xacro">
 
-  <xacro:macro name="velodyne_laser_gazebo_sensor" params="sensor_name topic_name update_rate frame_id namespace min_range max_range number_of_beams horizontal_samples horizontal_fov vertical_fov noise_stddev">
+  <xacro:macro name="velodyne_laser_gazebo_sensor" params="sensor_name topic_name update_rate frame_id namespace min_range max_range number_of_beams horizontal_samples horizontal_fov vertical_fov noise_stddev range_resolution:=0.001 output_frame_id:=''">
 
     <xacro:if value="${namespace == ''}">
       <xacro:property name="lidar_topic_ns" value="${topic_name}"/>
@@ -20,7 +20,7 @@
         <visualize>false</visualize>
         <update_rate>${update_rate}</update_rate>
         <topic>${lidar_topic_ns}</topic>
-        <gz_frame_id>${lidar_frame_id_ns}</gz_frame_id>
+        <gz_frame_id>${output_frame_id if output_frame_id else lidar_frame_id_ns}</gz_frame_id>
         <lidar>
           <scan>
             <horizontal>
@@ -40,7 +40,7 @@
           <range>
             <min>${min_range}</min>
             <max>${max_range}</max>
-            <resolution>0.001</resolution>
+            <resolution>${range_resolution}</resolution>
           </range>
 
           <noise>

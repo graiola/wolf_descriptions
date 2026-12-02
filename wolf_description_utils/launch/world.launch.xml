@@ -21,6 +21,8 @@
     <arg name="load_global_gazebo_systems" default="false"/>
     <arg name="controller_params_file" default="/tmp/wolf_controller_params/$(var robot_model)_params_$(var robot_name).ros2.yaml"/>
     <arg name="world_file" default="$(find-pkg-share wolf_description_utils)/worlds/$(var world_name).sdf"/>
+    <arg name="bridge_sensors" default="true" description="start sensor bridges only when this launch owns them"/>
+    <arg name="sensor_bridge_config" default="" description="optional robot-owned ros_gz_bridge YAML replacing the default sensor bridges"/>
     <arg name="bridge_imu" default="true" description="bridge Gazebo IMU topic to ROS 2"/>
     <arg name="bridge_clock" default="true" description="bridge Gazebo clock topic to ROS 2"/>
     <arg name="bridge_camera" default="true" description="bridge Gazebo camera topics to ROS 2"/>
@@ -42,6 +44,9 @@
 
     <!-- Send the robot urdf to parameter server -->
     <include file="$(find-pkg-share wolf_description_utils)/launch/upload.launch.xml">
+        <!-- This is a simulator model even when another process owns the world.
+             Do not inherit the bringup's gazebo=start-process flag as model content. -->
+        <arg name="gazebo" value="true"/>
         <arg name="sensors" value="$(var sensors)"/>
         <arg name="period" value="$(var period)"/>
         <arg name="robot_model" value="$(var robot_model)"/>
@@ -59,6 +64,16 @@
         </group>
     </group>
 
+    <group if="$(var bridge_sensors)">
+      <group if="$(eval '\'$(var sensor_bridge_config)\' != \'\'')">
+        <!-- Relative YAML topics follow the already-pushed robot namespace in
+             both ROS and Gazebo. The world still owns its single clock bridge. -->
+        <node pkg="ros_gz_bridge" exec="parameter_bridge" name="sensor_bridge" output="screen">
+          <param name="config_file" value="$(var sensor_bridge_config)"/>
+          <param name="expand_gz_topic_names" value="true"/>
+        </node>
+      </group>
+      <group if="$(eval '\'$(var sensor_bridge_config)\' == \'\'')">
     <group if="$(var bridge_imu)">
         <group if="$(eval '\'$(var robot_name)\' == \'\'')">
             <node pkg="ros_gz_bridge" exec="parameter_bridge" name="imu_bridge" output="screen"
@@ -136,5 +151,6 @@
             </group>
         </group>
     </group>
-
+      </group>
+    </group>
 </launch>

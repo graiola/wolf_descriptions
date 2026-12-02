@@ -59,7 +59,7 @@
   <link name="velodyne_mount">
     <visual>
       <geometry>
-        <mesh filename="file://$(find spot_description)/meshes/velo.dae"/>
+        <mesh filename="package://sensors_description/meshes/velodyne/velodyne.dae"/>
       </geometry>
     </visual>
     <collision>

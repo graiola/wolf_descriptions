@@ -8,6 +8,7 @@
 <xacro:arg name="sensors"     default="false"/>
 <xacro:arg name="simulator"   default="gz"/>
 <xacro:arg name="load_global_gazebo_systems" default="false"/>
+<xacro:arg name="namespace_tf" default="false"/>
 <xacro:property name="model_name" value="$(arg robot_model)"/>
 <xacro:arg name="controller_params_file" default="$(find ${model_name}_description)/params/${model_name}_params.ros2.yaml"/>
 <xacro:property name="imu_plugin_filename" value="gz-sim-imu-system"/>
@@ -26,7 +27,10 @@
 	                        <xacro:if value="$(eval robot_name != '')">
 	                                <namespace>/$(arg robot_name)</namespace>
 	                        </xacro:if>
-	                        <!--<remapping>tf:=$(arg robot_name)/tf</remapping>-->
+                                <xacro:if value="$(arg namespace_tf)">
+                                    <remapping>/tf:=tf</remapping>
+                                    <remapping>/tf_static:=tf_static</remapping>
+                                </xacro:if>
 	                        <remapping>wolf_controller/odom:=odometry/robot</remapping>
 	                </ros>
                 <parameters>$(arg controller_params_file)</parameters>

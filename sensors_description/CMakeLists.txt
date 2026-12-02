@@ -3,7 +3,7 @@ project(sensors_description)
 
 find_package(ament_cmake REQUIRED)
 
-install(DIRECTORY urdfs DESTINATION share/${PROJECT_NAME})
+install(DIRECTORY urdfs meshes DESTINATION share/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)

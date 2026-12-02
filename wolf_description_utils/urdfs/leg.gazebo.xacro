@@ -2,7 +2,7 @@
 
 <robot xmlns:xacro="http://ros.org/wiki/xacro">
 
-  <xacro:macro name="leg_gazebo" params="prefix robot_name load_force_sensors">
+  <xacro:macro name="leg_gazebo" params="prefix robot_name load_force_sensors contact_sensors:=true">
 
     <gazebo reference="${prefix}_haa_joint">
       <provideFeedback>true</provideFeedback>
@@ -38,6 +38,7 @@
       <mu2>1.0</mu2>
       <maxVel>1.0</maxVel>
       <maxContacts>1</maxContacts>
+      <xacro:if value="${contact_sensors}">
       <sensor name="${prefix}_shin_contact_sensor" type="contact">
         <always_on>true</always_on>
         <update_rate>250.0</update_rate>
@@ -46,6 +47,7 @@
           <collision>${prefix}_lowerleg_collision</collision>
         </contact>
       </sensor>
+      </xacro:if>
     </gazebo>
 
     <gazebo reference="${prefix}_foot">
@@ -55,6 +57,7 @@
       <mu2>1.0</mu2>
       <maxVel>1.0</maxVel>
       <maxContacts>1</maxContacts>
+      <xacro:if value="${contact_sensors}">
       <sensor name="${prefix}_foot_contact_sensor" type="contact">
         <always_on>true</always_on>
         <update_rate>250.0</update_rate>
@@ -63,6 +66,7 @@
           <collision>${prefix}_foot_collision</collision>
         </contact>
       </sensor>
+      </xacro:if>
     </gazebo>
 
   </xacro:macro>

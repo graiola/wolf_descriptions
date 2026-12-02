@@ -1,7 +1,7 @@
 # WoLF ROS 2 descriptions
 
 Robot descriptions and simulation tools for **ROS 2 Jazzy, Ubuntu 24.04 and
-Gazebo Harmonic**. Spot and Go1 use one effort-controlled `ros2_control` system
+Gazebo Harmonic**. Spot, Go1 and Vision60 use one effort-controlled `ros2_control` system
 per quadruped. Shared sensor macros preserve their optical and inertial frame
 contracts. Kinova models remain available for visualization and future payload
 integration.
@@ -10,12 +10,14 @@ integration.
 | --- | --- |
 | `spot_description` | Spot geometry, inertias, semantic postures and controller parameters |
 | `go1_description` | Go1 geometry, inertias, semantic postures and controller parameters |
+| `vision60_description` | Vision60 geometry, sensor mounts, semantic postures and controller/navigation tuning |
 | `sensors_description` | Reusable ROS 2 / Gazebo Sim sensor descriptions |
 | `kinova_description` | Arm geometry and ROS 2 joint/state-publisher display |
 | `wolf_description_utils` | Description parameter servers, model export, world preparation and spawning |
 
-Tactix's `vision60_description` owns its separate model, sensors, Nav2 and MPC
-configuration. It is not an alias or a renamed model from this repository.
+Vision60 uses the same shared sensor, control and model-export helpers as the
+other quadrupeds. MPC tuning lives in `wolf_planner/config/robots/vision60`;
+its navigation parameters remain robot data, while Tactix owns navigation launch.
 Husky, wheeled control macros, ROS 1 launch/transmission code and legacy
 navigation configurations have been removed from the active packages.
 
@@ -30,6 +32,8 @@ source install/setup.bash
 ros2 launch spot_description controller.launch.xml
 # Or:
 ros2 launch go1_description controller.launch.xml
+# Or:
+ros2 launch vision60_description controller.launch.xml robot_name:=vision60
 ```
 
 Each robot launch starts the controller and MPC planner with the same namespace,
@@ -46,6 +50,14 @@ planner while retaining operator mode selection, or `planner_type:=adaptive`
 to select the adaptive plugin. `robot_name` and `use_sim_time` apply to both
 components. Only one WoLF core is supported per process; namespace separation
 inside a single Gazebo process is insufficient for multiple robots.
+
+When an external simulator owns the world, spawning and sensor bridges, select
+`gazebo:=false spawn_robot:=false bridge_sensors:=false` on the common bringup
+(or the Vision60 entrypoint). Model upload still includes the simulator's
+required control/IMU interfaces. `sensor_bridge_config` optionally selects a
+robot-owned bridge YAML; Vision60 uses it to preserve its established topics
+and local sensor frame IDs. Its TF topics are namespaced while frame IDs stay
+local. Spot/Go1 retain their existing frame-prefix defaults.
 
 The repository owns `wolf_description_utils/worlds/empty.sdf`, a flat world
 without a separate world-asset dependency. Select another scene with
@@ -81,12 +93,15 @@ A new robot package should provide:
   `standup`/`standdown` postures.
 - `params/<robot>_params.ros2.yaml`, containing controller-manager and
   `wolf_controller` ROS 2 parameters.
-- A package-owned launch adapter and any additional meshes/sensor macros.
+- A standard `launch/controller.launch.xml` and any additional physical meshes or
+  robot-specific mount macros. Sensor implementations remain shared.
 
 Reuse macros for repeated interfaces instead of copying another robot's
 physical model. `quadruped_ros2_control` exposes twelve effort commands and the
 IMU state in a single system. Its command limits must equal the physical URDF
-limits: currently 50 Nm for Spot and 23.7 Nm for Go1.
+limits: 50 Nm for Spot, 23.7 Nm for Go1 and 200 Nm for Vision60.
+Robot-specific initial joint positions are data passed to the shared hardware
+macro and checked against the semantic posture.
 
 The controller needs a floating `world -> base_link` joint for its Euler-base
 rigid-body model. The simulator and robot-state publisher require the model
@@ -94,7 +109,7 @@ rooted at `base_link`, obtained with `floating_base_link:=false`. The upload
 launch exposes both descriptions under distinct parameter-server nodes so one
 consumer cannot accidentally receive the other's root representation.
 
-Both quadrupeds also accept `gazebo:=false` for a model containing geometry and
+All three quadrupeds accept `gazebo:=false` for a model containing geometry and
 frames without Gazebo plugins, simulated sensors or `ros2_control` interfaces.
 The physical links, inertias, collisions and joint limits remain identical;
 `sensors:=true` still includes the sensor geometry and optical frames. This
@@ -171,7 +186,7 @@ using an unintended posture.
 ## Validation
 
 ```bash
-colcon test --packages-select wolf_description_utils sensors_description
+colcon test --packages-select wolf_description_utils sensors_description vision60_description
 colcon test-result --verbose
 ```
 
