@@ -3,3 +3,5 @@
 *.autosave
 *.~
 *.ddeb
+__pycache__/
+.pytest_cache/

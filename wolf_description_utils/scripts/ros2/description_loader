@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Expose an expanded URDF/SRDF through a read-only ROS 2 parameter."""
+
+from pathlib import Path
+import math
+
+import rclpy
+from rcl_interfaces.msg import ParameterDescriptor
+import xacro
+
+
+def process_xacro_file(filename, mappings):
+    path = Path(filename).expanduser()
+    if not path.is_file():
+        raise ValueError(f"Description file does not exist: {path}")
+    # Compact XML avoids unnecessarily large remote parameter-service replies.
+    return xacro.process_file(str(path), mappings=mappings).toxml()
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = rclpy.create_node("description_loader")
+    defaults = {
+        "input_name": "", "output_name": "description", "robot_name": "",
+        "robot_model": "spot", "arm_name": "", "sensors": False,
+        "period": 0.004, "floating_base_link": True, "simulator": "gz", "gazebo": True,
+        "load_global_gazebo_systems": False, "controller_params_file": "",
+    }
+    try:
+        values = {name: node.declare_parameter(name, default).value
+                  for name, default in defaults.items()}
+        if not math.isfinite(values["period"]) or values["period"] <= 0:
+            raise ValueError("period must be finite and positive")
+        output = values.pop("output_name")
+        filename = values.pop("input_name")
+        if not output or output in defaults:
+            raise ValueError("output_name must be a nonempty, distinct parameter name")
+        mappings = {name: str(value).lower() if isinstance(value, bool) else str(value)
+                    for name, value in values.items() if value != ""}
+        xml = process_xacro_file(filename, mappings)
+        node.declare_parameter(output, xml, ParameterDescriptor(read_only=True))
+        node.get_logger().info("Description is ready.")
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    except Exception as exc:
+        node.get_logger().error(str(exc))
+        return 1
+    finally:
+        node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

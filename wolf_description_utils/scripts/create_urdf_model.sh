@@ -1,52 +1,26 @@
 #!/usr/bin/env bash
-
-# Get this script's path
-pushd `dirname $0` > /dev/null
-SCRIPTPATH=`pwd`
-popd > /dev/null
-
-USAGE="Usage: \n create_urdf_model.sh [OPTIONS...]
-\n\n
-Help Options:
-\n
--h,--help \tShow help options
-\n\n
-Application Options:
-\n
--r,--robot \tRobot name, example: -r spot\n
--d,--destination  \tDestination, example: -d /tmp"
-
-ROBOT_NAME=""
-DESTINATION="/tmp"
-
-while [ -n "$1" ]; do # while loop starts
-        case "$1" in
-        -r|--robot)
-                ROBOT_NAME="$2"
-                shift
-                ;;
-        -d|--destination)
-                DESTINATION="$2"
-                shift
-                ;;
-        esac
-        shift
+# Export a description without modifying the installed package.
+set -euo pipefail
+robot=""
+destination="${PWD}"
+usage() { echo "Usage: $0 --robot NAME [--destination DIRECTORY] [-- XACRO_ARGUMENTS...]"; }
+while (($#)); do
+  case "$1" in
+    -r|--robot|-d|--destination)
+      (($# >= 2)) || { usage >&2; exit 2; }
+      if [[ "$1" == -r || "$1" == --robot ]]; then robot="$2"; else destination="$2"; fi
+      shift 2 ;;
+    -h|--help) usage; exit 0 ;;
+    --) shift; break ;;
+    *) usage >&2; exit 2 ;;
+  esac
 done
-
-if [[ ( $ROBOT_NAME == "")]]
-then
-        echo "Wrong robot option!"
-        echo -e $USAGE
-        exit 0
-fi
-
-ROBOT_PATH=`rospack find ${ROBOT_NAME}_description`
-mkdir -p $DESTINATION
-
-echo "I am going to parse the following file: ${ROBOT_PATH}/robots/${ROBOT_NAME}.urdf.xacro"
-
-# Create URDF
-rosrun xacro xacro ${ROBOT_PATH}/robots/${ROBOT_NAME}.urdf.xacro > /${DESTINATION}/${ROBOT_NAME}.urdf
-
-echo "Finished!"
-echo "Created URDF model in ${DESTINATION}/${ROBOT_NAME}.urdf"
+[[ "$robot" =~ ^[a-z][a-z0-9_]*$ ]] || { echo "A valid robot name is required." >&2; exit 2; }
+share="$(ros2 pkg prefix --share "${robot}_description")"
+mkdir -p -- "$destination"
+output="$destination/$robot.urdf"
+temporary="$(mktemp "${output}.XXXXXX")"
+trap 'rm -f -- "$temporary"' EXIT
+xacro "$share/robots/$robot.urdf.xacro" "$@" > "$temporary"
+mv -- "$temporary" "$output"
+echo "$output"

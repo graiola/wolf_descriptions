@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <!-- One system owns all leg interfaces. Limits come from the robot model. -->
+  <xacro:macro name="effort_joint" params="name effort_limit">
+    <joint name="${name}">
+      <command_interface name="effort">
+        <param name="min">${-effort_limit}</param>
+        <param name="max">${effort_limit}</param>
+      </command_interface>
+      <state_interface name="position"><param name="initial_value">0.0</param></state_interface>
+      <state_interface name="velocity"><param name="initial_value">0.0</param></state_interface>
+      <state_interface name="effort"/>
+    </joint>
+  </xacro:macro>
+  <xacro:macro name="leg_ros2_control_joints" params="prefix effort_limit">
+    <xacro:effort_joint name="${prefix}_haa_joint" effort_limit="${effort_limit}"/>
+    <xacro:effort_joint name="${prefix}_hfe_joint" effort_limit="${effort_limit}"/>
+    <xacro:effort_joint name="${prefix}_kfe_joint" effort_limit="${effort_limit}"/>
+  </xacro:macro>
+  <xacro:macro name="quadruped_ros2_control" params="effort_limit imu_name:='' imu_frame:='' hardware_plugin:='gz_ros2_control/GazeboSimSystem'">
+    <ros2_control name="quadruped_system" type="system">
+      <hardware><plugin>${hardware_plugin}</plugin></hardware>
+      <xacro:leg_ros2_control_joints prefix="lf" effort_limit="${effort_limit}"/>
+      <xacro:leg_ros2_control_joints prefix="lh" effort_limit="${effort_limit}"/>
+      <xacro:leg_ros2_control_joints prefix="rf" effort_limit="${effort_limit}"/>
+      <xacro:leg_ros2_control_joints prefix="rh" effort_limit="${effort_limit}"/>
+      <xacro:if value="${imu_name != ''}">
+        <sensor name="${imu_name}">
+          <param name="frame_id">${imu_frame}</param>
+          <state_interface name="orientation.x"/>
+          <state_interface name="orientation.y"/>
+          <state_interface name="orientation.z"/>
+          <state_interface name="orientation.w"/>
+          <state_interface name="angular_velocity.x"/>
+          <state_interface name="angular_velocity.y"/>
+          <state_interface name="angular_velocity.z"/>
+          <state_interface name="linear_acceleration.x"/>
+          <state_interface name="linear_acceleration.y"/>
+          <state_interface name="linear_acceleration.z"/>
+        </sensor>
+      </xacro:if>
+    </ros2_control>
+  </xacro:macro>
+</robot>

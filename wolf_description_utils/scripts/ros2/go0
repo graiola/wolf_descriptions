@@ -1,0 +1,409 @@
+#!/usr/bin/env python3
+
+import math
+import os
+import shutil
+import subprocess
+import tempfile
+import time
+import xml.etree.ElementTree as ET
+from ast import literal_eval
+
+import rclpy
+from ament_index_python.packages import PackageNotFoundError, get_package_prefix
+from geometry_msgs.msg import Pose
+from rclpy.exceptions import ParameterNotDeclaredException
+from rcl_interfaces.srv import GetParameters
+
+
+def normalize_simulator_name(value):
+    simulator = (value or "").strip().lower()
+    if simulator in ("gz", "gazebo", "gazebo_sim", "gazebo-sim"):
+        return "gz"
+    if not simulator:
+        return "gz"
+    raise ValueError(f"Unsupported simulator {value!r}; use gz")
+
+
+def resolve_sim_cli(requested_simulator=""):
+    normalize_simulator_name(requested_simulator)
+    if shutil.which("gz"):
+        return {
+            "name": "gz", "sdf": ["gz", "sdf"], "service": ["gz", "service"],
+            "entity_factory_type": "gz.msgs.EntityFactory", "boolean_type": "gz.msgs.Boolean",
+        }
+    raise RuntimeError("The 'gz' command is not available in the environment.")
+
+
+def initialize_node(args):
+    rclpy.init(args=args)
+    return rclpy.create_node(
+        "goto0",
+        allow_undeclared_parameters=False,
+        automatically_declare_parameters_from_overrides=True,
+    )
+
+
+def get_param(node, param_name, default=None):
+    try:
+        param = node.get_parameter(param_name)
+    except ParameterNotDeclaredException:
+        return default
+    value = param.value
+    if value is None and default is not None:
+        return default
+    return value
+
+
+def parse_vector_param(value, default):
+    vector = default if value is None else literal_eval(value) if isinstance(value, str) else value
+    if not isinstance(vector, (list, tuple)) or len(vector) != 3:
+        raise ValueError("Pose vectors must contain exactly three coordinates")
+    vector = [float(coordinate) for coordinate in vector]
+    if not all(math.isfinite(coordinate) for coordinate in vector):
+        raise ValueError("Pose coordinates must be finite")
+    return vector
+
+
+def calculate_quaternion(roll, pitch, yaw):
+    qx = math.sin(roll / 2.0) * math.cos(pitch / 2.0) * math.cos(yaw / 2.0) - math.cos(roll / 2.0) * math.sin(pitch / 2.0) * math.sin(yaw / 2.0)
+    qy = math.cos(roll / 2.0) * math.sin(pitch / 2.0) * math.cos(yaw / 2.0) + math.sin(roll / 2.0) * math.cos(pitch / 2.0) * math.sin(yaw / 2.0)
+    qz = math.cos(roll / 2.0) * math.cos(pitch / 2.0) * math.sin(yaw / 2.0) - math.sin(roll / 2.0) * math.sin(pitch / 2.0) * math.cos(yaw / 2.0)
+    qw = math.cos(roll / 2.0) * math.cos(pitch / 2.0) * math.cos(yaw / 2.0) + math.sin(roll / 2.0) * math.sin(pitch / 2.0) * math.sin(yaw / 2.0)
+    return qx, qy, qz, qw
+
+
+def get_parameter_from_remote_node(node, param_path, timeout=10.0):
+    split_path = param_path.strip('/').split('/')
+    if len(split_path) < 2:
+        node.get_logger().error(f"Invalid parameter path format: {param_path}. Expected '/ns/node/param'")
+        return None
+
+    param_name = split_path[-1]
+    remote_node_name = split_path[-2]
+    namespace = '/'.join(split_path[:-2]) if len(split_path) > 2 else ''
+    full_node_path = f"/{namespace}/{remote_node_name}" if namespace else f"/{remote_node_name}"
+
+    client = node.create_client(GetParameters, f"{full_node_path}/get_parameters")
+    try:
+        if not client.wait_for_service(timeout_sec=timeout):
+            node.get_logger().error(f"Service {full_node_path}/get_parameters not available")
+            return None
+        request = GetParameters.Request()
+        request.names = [param_name]
+        future = client.call_async(request)
+        rclpy.spin_until_future_complete(node, future, timeout_sec=timeout)
+        if not future.done():
+            future.cancel()
+            node.get_logger().error(f"Parameter request to {full_node_path} timed out")
+            return None
+        return future.result()
+    finally:
+        node.destroy_client(client)
+
+
+def convert_urdf_to_sdf(node, urdf_xml):
+    tmp_urdf = None
+    try:
+        sim_cli = resolve_sim_cli(get_param(node, "simulator", ""))
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".urdf", delete=False) as fp:
+            fp.write(urdf_xml)
+            tmp_urdf = fp.name
+
+        proc = subprocess.run(
+            [*sim_cli["sdf"], "-p", tmp_urdf],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=30.0,
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(proc.stderr.strip() or f'{sim_cli["name"]} sdf -p failed')
+        return proc.stdout
+    finally:
+        if tmp_urdf and os.path.exists(tmp_urdf):
+            os.remove(tmp_urdf)
+
+
+def extract_string_parameter(result):
+    if result is None or not result.values:
+        return None
+    return result.values[0].string_value
+
+
+def parse_standdown_joint_positions(srdf_xml):
+    if not srdf_xml:
+        return []
+
+    root = ET.fromstring(srdf_xml)
+    for group_state in root.findall(".//group_state"):
+        if group_state.attrib.get("name") != "standdown":
+            continue
+
+        joint_positions = []
+        for joint in group_state.findall("joint"):
+            joint_name = joint.attrib.get("name")
+            joint_value = joint.attrib.get("value")
+            if not joint_name or joint_value is None:
+                continue
+            joint_positions.append((joint_name, float(joint_value.split()[0])))
+        return joint_positions
+
+    return []
+
+
+def resolve_joint_reset_plugin():
+    prefix = get_package_prefix("wolf_description_utils")
+    plugin_path = os.path.join(prefix, "lib", "libwolf_joint_position_reset_system.so")
+    if not os.path.exists(plugin_path):
+        raise RuntimeError(f"Gazebo Sim joint reset plugin not found: {plugin_path}")
+    return "wolf_joint_position_reset_system"
+
+
+def inject_joint_reset_plugin(model_sdf, joint_positions, plugin_path):
+    if not joint_positions:
+        return model_sdf
+
+    root = ET.fromstring(model_sdf)
+    model_element = None
+    for elem in root.iter():
+        if elem.tag.split("}")[-1] == "model":
+            model_element = elem
+            break
+
+    if model_element is None:
+        raise RuntimeError("Failed to locate the top-level <model> in generated SDF.")
+
+    plugin_element = ET.Element(
+        "plugin",
+        {
+            "filename": plugin_path,
+            "name": "wolf::sim::systems::JointPositionReset",
+        },
+    )
+    for joint_name, joint_position in joint_positions:
+        joint_element = ET.SubElement(plugin_element, "joint")
+        ET.SubElement(joint_element, "name").text = joint_name
+        ET.SubElement(joint_element, "position").text = str(joint_position)
+    ET.SubElement(plugin_element, "hold_iterations").text = "10000"
+    ET.SubElement(plugin_element, "settle_iterations").text = "100"
+    ET.SubElement(plugin_element, "position_tolerance").text = "0.02"
+
+    plugin_insert_index = 0
+    for index, child in enumerate(list(model_element)):
+        if child.tag.split("}")[-1] == "plugin":
+            plugin_insert_index = index
+            break
+        plugin_insert_index = index + 1
+    model_element.insert(plugin_insert_index, plugin_element)
+
+    return ET.tostring(root, encoding="unicode")
+
+
+def resolve_sim_world_name(node):
+    world_file = get_param(node, "world_file")
+    if isinstance(world_file, str) and world_file:
+        try:
+            root = ET.parse(world_file).getroot()
+            for elem in root.iter():
+                if elem.tag.split("}")[-1] != "world":
+                    continue
+                world_name = elem.attrib.get("name")
+                if world_name:
+                    node.get_logger().info(
+                        f"Using Gazebo Sim world '{world_name}' from {world_file}"
+                    )
+                    return world_name
+                break
+            node.get_logger().warn(
+                f"No <world name=\"...\"> found in {world_file}. Falling back to sim_world_name/default."
+            )
+        except (OSError, ET.ParseError) as exc:
+            node.get_logger().warn(
+                f"Failed to parse world_file '{world_file}': {exc}. Falling back to sim_world_name/default."
+            )
+
+    return (
+        get_param(node, "sim_world_name")
+        or "default"
+    )
+
+
+def list_sim_services(requested_simulator=""):
+    sim_cli = resolve_sim_cli(requested_simulator)
+    proc = subprocess.run(
+        [*sim_cli["service"], "-l"],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=5.0,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(
+            proc.stderr.strip() or proc.stdout.strip() or f'{sim_cli["name"]} service -l failed'
+        )
+    return {
+        line.strip()
+        for line in proc.stdout.splitlines()
+        if line.strip()
+    }
+
+
+def wait_for_sim_service(node, service_name, timeout=120.0):
+    deadline = time.monotonic() + timeout
+    warned = False
+    requested_simulator = get_param(node, "simulator", "")
+
+    while time.monotonic() < deadline:
+        try:
+            services = list_sim_services(requested_simulator)
+        except (RuntimeError, subprocess.TimeoutExpired) as exc:
+            if not warned:
+                node.get_logger().warn(
+                    f"Waiting for Gazebo Sim services before spawning: {exc}"
+                )
+                warned = True
+            time.sleep(1.0)
+            continue
+
+        if service_name in services:
+            return True
+
+        if not warned:
+            available_worlds = sorted(
+                service for service in services if service.startswith("/world/") and service.endswith("/create")
+            )
+            if available_worlds:
+                node.get_logger().warn(
+                    f"Waiting for {service_name}; currently available world create services: {', '.join(available_worlds)}"
+                )
+            else:
+                node.get_logger().warn(
+                    f"Waiting for {service_name}; Gazebo Sim world create service not advertised yet"
+                )
+            warned = True
+        time.sleep(1.0)
+
+    return False
+
+
+def spawn_model_sim(node, world_name, model_name, model_sdf, pose):
+    sim_cli = resolve_sim_cli(get_param(node, "simulator", ""))
+    escaped_sdf = (
+        model_sdf
+        .replace("\\", "\\\\")
+        .replace('"', '\\"')
+        .replace("\n", "\\n")
+    )
+
+    req = (
+        'sdf: "{sdf}" '
+        'name: "{name}" '
+        'pose: {{ position: {{ x: {x} y: {y} z: {z} }} '
+        'orientation: {{ x: {qx} y: {qy} z: {qz} w: {qw} }} }}'
+    ).format(
+        sdf=escaped_sdf,
+        name=model_name.replace("\\", "\\\\").replace('"', '\\"'),
+        x=pose.position.x,
+        y=pose.position.y,
+        z=pose.position.z,
+        qx=pose.orientation.x,
+        qy=pose.orientation.y,
+        qz=pose.orientation.z,
+        qw=pose.orientation.w,
+    )
+
+    service = f"/world/{world_name}/create"
+    if not wait_for_sim_service(
+        node,
+        service,
+        timeout=float(get_param(node, "spawn_service_wait_timeout", 120.0)),
+    ):
+        node.get_logger().error(
+            f"Gazebo Sim create service {service} did not become available before timeout."
+        )
+        return False
+
+    cmd = [
+        *sim_cli["service"],
+        "-s", service,
+        "--reqtype", sim_cli["entity_factory_type"],
+        "--reptype", sim_cli["boolean_type"],
+        "--timeout", "10000",
+        "--req", req,
+    ]
+
+    # Gazebo Sim startup can lag behind launch by a few seconds.
+    for attempt in range(1, 11):
+        proc = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=15.0)
+        if proc.returncode == 0 and "data: true" in proc.stdout:
+            node.get_logger().info(f"Spawned '{model_name}' in world '{world_name}'")
+            return True
+
+        if proc.returncode == 0 and "data: false" in proc.stdout:
+            node.get_logger().error(proc.stdout.strip())
+            return False
+
+        error_text = (proc.stderr or proc.stdout or "").strip()
+        if error_text:
+            node.get_logger().warn(
+                f"Gazebo Sim create request via {service} did not complete yet: {error_text}"
+            )
+        node.get_logger().info(
+            f"Retrying Gazebo Sim create request {service} (attempt {attempt}/10)"
+        )
+        time.sleep(1.0)
+
+    node.get_logger().error(
+        f"Failed to spawn '{model_name}' via {service}: {(proc.stderr or proc.stdout).strip()}"
+    )
+    return False
+
+def spawn_robot(node):
+    model_name = get_param(node, "robot_model")
+    robot_name = get_param(node, "robot_name")
+    description = get_param(node, "description")
+    semantic_description = get_param(node, "semantic_description")
+    if not model_name or not description:
+        raise ValueError("robot_model and description are required")
+    initial_xyz = parse_vector_param(get_param(node, "initial_xyz"), [0.0, 0.0, 0.0])
+    initial_rpy = parse_vector_param(get_param(node, "initial_rpy"), [0.0, 0.0, 0.0])
+    model_xml = extract_string_parameter(get_parameter_from_remote_node(node, f"/{description}"))
+    if not model_xml:
+        raise RuntimeError(f"Robot description unavailable for {robot_name or model_name}")
+
+    joint_positions = []
+    if semantic_description:
+        semantic_xml = extract_string_parameter(
+            get_parameter_from_remote_node(node, f"/{semantic_description}"))
+        if semantic_xml:
+            joint_positions = parse_standdown_joint_positions(semantic_xml)
+
+    pose = Pose()
+    pose.position.x, pose.position.y, pose.position.z = initial_xyz
+    quaternion = calculate_quaternion(*initial_rpy)
+    pose.orientation.x, pose.orientation.y, pose.orientation.z, pose.orientation.w = quaternion
+    model_sdf = convert_urdf_to_sdf(node, model_xml)
+    if joint_positions:
+        model_sdf = inject_joint_reset_plugin(model_sdf, joint_positions, resolve_joint_reset_plugin())
+    return spawn_model_sim(node, resolve_sim_world_name(node), robot_name or model_name, model_sdf, pose)
+
+
+def main(args=None):
+    node = initialize_node(args)
+    try:
+        return 0 if spawn_robot(node) else 1
+    except (ValueError, TypeError, SyntaxError, RuntimeError, OSError, PackageNotFoundError,
+            ET.ParseError, subprocess.TimeoutExpired) as exc:
+        node.get_logger().error(str(exc))
+        return 1
+    except KeyboardInterrupt:
+        return 130
+    finally:
+        node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

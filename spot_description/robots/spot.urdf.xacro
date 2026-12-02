@@ -10,17 +10,21 @@
     <xacro:arg name="robot_model"        default="spot"/>
     <xacro:arg name="robot_name"         default=""/>
     <xacro:arg name="base_name"          default="base_link"/>
+    <xacro:arg name="simulator"          default="gz"/>
     <xacro:arg name="gazebo"             default="true"/>
 
     <!-- load generic materials -->
     <xacro:include filename="$(find wolf_description_utils)/urdfs/materials.xacro"/>
 
+    <!-- Disable simulation extensions for geometry and planning consumers. -->
     <xacro:if value="$(arg gazebo)">
-    	<!-- generic simulator_gazebo plugins for starting mechanism control, ros time -->
-    	<xacro:include filename="$(find wolf_description_utils)/urdfs/gazebo.urdf.xacro"/>
-    	<!-- legs transmission and gazebo plugins -->
-        <xacro:include filename="$(find wolf_description_utils)/urdfs/leg.transmission.xacro"/>
+        <!-- generic simulator_gazebo plugins for starting mechanism control, ros time -->
+        <xacro:include filename="$(find wolf_description_utils)/urdfs/gazebo.urdf.xacro"/>
+
+        <!-- ROS 2 effort interfaces and Gazebo contact properties -->
+        <xacro:include filename="$(find wolf_description_utils)/urdfs/leg.hardware.xacro"/>
         <xacro:include filename="$(find wolf_description_utils)/urdfs/leg.gazebo.xacro"/>
+        <xacro:include filename="$(find sensors_description)/urdfs/sensors/imu.gazebo.xacro"/>
     </xacro:if>
 
     <!-- dynamics inertial value -->
@@ -648,18 +652,35 @@
         <xacro:include filename="$(find spot_description)/urdfs/accessories.urdf.xacro" />
     </xacro:if>
 
-    <!-- Extensions -->
-    <xacro:leg_transmission prefix="rf"/>
-    <xacro:leg_gazebo prefix="rf" robot_name="$(arg robot_name)" load_force_sensors="$(arg load_force_sensors)"/>
-    <xacro:leg_transmission prefix="lf"/>
-    <xacro:leg_gazebo prefix="lf" robot_name="$(arg robot_name)" load_force_sensors="$(arg load_force_sensors)"/>
-    <xacro:leg_transmission prefix="rh"/>
-    <xacro:leg_gazebo prefix="rh" robot_name="$(arg robot_name)" load_force_sensors="$(arg load_force_sensors)"/>
-    <xacro:leg_transmission prefix="lh"/>
-    <xacro:leg_gazebo prefix="lh" robot_name="$(arg robot_name)" load_force_sensors="$(arg load_force_sensors)"/>
+    <xacro:if value="$(arg gazebo)">
+        <!-- IMU sensor -->
+        <xacro:imu_sensor
+            sensor_name="imu"
+            frame_name="trunk_imu"
+            imu_topic="trunk_imu/data"
+            namespace="$(arg robot_name)"
+            update_rate="${1.0 / $(arg period)}"
+            rate_mean="0"
+            rate_stddev="0.01"
+            rate_bias_mean="0"
+            rate_bias_stddev="0"
+            accel_mean="0"
+            accel_stddev="0.001"
+            accel_bias_mean="0"
+            accel_bias_stddev="0">
+        </xacro:imu_sensor>
 
+        <!-- ROS2 control -->
+        <xacro:quadruped_ros2_control imu_name="imu" imu_frame="trunk_imu" effort_limit="50.0"/>
+
+        <!-- Extensions -->
+        <xacro:leg_gazebo prefix="rf" robot_name="$(arg robot_name)" load_force_sensors="$(arg load_force_sensors)"/>
+        <xacro:leg_gazebo prefix="lf" robot_name="$(arg robot_name)" load_force_sensors="$(arg load_force_sensors)"/>
+        <xacro:leg_gazebo prefix="rh" robot_name="$(arg robot_name)" load_force_sensors="$(arg load_force_sensors)"/>
+        <xacro:leg_gazebo prefix="lh" robot_name="$(arg robot_name)" load_force_sensors="$(arg load_force_sensors)"/>
+    </xacro:if>
     <xacro:if value="$(eval arm_name != '')">
-           <xacro:include filename="$(find spot_description)/urdfs/arm/$(arg arm_name)_adapter.urdf.xacro" />
+        <xacro:include filename="$(find spot_description)/urdfs/arm/$(arg arm_name)_adapter.urdf.xacro" />
     </xacro:if>
 
 </robot>

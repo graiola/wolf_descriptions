@@ -1,143 +1,190 @@
-# WoLF: Whole-body Locomotion Framework for quadruped robots
+# WoLF ROS 2 descriptions
 
-This repo contains a collection of different robots and sensors used in WoLF.
+Robot descriptions and simulation tools for **ROS 2 Jazzy, Ubuntu 24.04 and
+Gazebo Harmonic**. Spot and Go1 use one effort-controlled `ros2_control` system
+per quadruped. Shared sensor macros preserve their optical and inertial frame
+contracts. Kinova models remain available for visualization and future payload
+integration.
 
-## Setup
+| Package | Responsibility |
+| --- | --- |
+| `spot_description` | Spot geometry, inertias, semantic postures and controller parameters |
+| `go1_description` | Go1 geometry, inertias, semantic postures and controller parameters |
+| `sensors_description` | Reusable ROS 2 / Gazebo Sim sensor descriptions |
+| `kinova_description` | Arm geometry and ROS 2 joint/state-publisher display |
+| `wolf_description_utils` | Description parameter servers, model export, world preparation and spawning |
 
-See the documentation [here](https://github.com/graiola/wolf-setup/blob/master/README.md).
+Tactix's `vision60_description` owns its separate model, sensors, Nav2 and MPC
+configuration. It is not an alias or a renamed model from this repository.
+Husky, wheeled control macros, ROS 1 launch/transmission code and legacy
+navigation configurations have been removed from the active packages.
 
-## How to add a new robot
+## Build and launch
 
-To add a new robot you can start by copying the structure of an existing one. The robot descriptions are defined as ROS packages, so you will need to add it to your ROS workspace.
-The required files in the package are the following:
+Use the coordinated [WoLF setup](https://github.com/graiola/wolf-setup) source
+checkout so controller and description revisions agree. After a successful
+colcon build:
 
-- `params/robot_name_params.yaml` it contains the controller parameters, use this file to tune a robot.
-- `robots/robot_name.urdf.xacro` it is the robot URDF description describing the kinematics and dynamics of the robot.
-- `robots/robot_name.srdf.xacro` it is the robot SRDF description, use this file to define the kinematic chains and default postures.
-
-You can add plotjuggler and rviz visualization files in the respective folders `plotjuggler` and `rviz`. The folder `urdfs` can be used to store extra xacro files useful for the robot description. And last but not least, don't forget the robot's meshes in the `meshes` folder, unless your robot is a stealth one :)
-
-To launch the new robot with the WoLF controller:
-
-`roslaunch wolf_controller wolf_controller_bringup.launch robot_name:=new_robot`
-
-## Parameters description
-
-- `default_duty_factor` defines the ratio between the stance and total cycle time: `T_stance / T_cycle`.
-- `default_swing_frequency` defines the frequency of the swing: `1 / T_swing`.
-- `default_contact_threshold` defines the force magnitude  that is used to detect if the robot is contact with the enviroment or not.
-- `default_step_reflex_contact_threshold` if the step reflex is active, it represents the magnitude of the contact force that triggers a step reflex, by default it is calculated as `default_contact_threshold * 1.5`.
-- `default_step_reflex_max_retraction` if the step reflex is active, this is the maximum step retraction length, by default it is calculated as `max_step_height/2.0`.
-- `default_base_linear_velocity_x` linear velocity along robot's x axis.
-- `default_base_linear_velocity_y` linear velocity along robot's y axis.
-- `default_base_linear_velocity_z` linear velocity along robot's z axis.
-- `default_base_linear_velocity` defines a common velocity value along xyz axis, it overrides the previous linear velocities.
-- `default_base_angular_velocity_roll` angular velocity along robot's roll axis.
-- `default_base_angular_velocity_pitch` angular velocity along robot's pitch axis.
-- `default_base_angular_velocity_yaw`  angular velocity along robot's yaw axis.
-- `default_base_angular_velocity` defines a common velocity value along roll pitch and yaw axis, it overrides the previous angular velocities.
-- `default_step_height` defines the step height.
-- `default_cutoff_freq_gyroscope` cut off frequency for the gyroscope filter.
-- `default_cutoff_freq_qdot` cut off frequency for the joint velocities filter.
-- `default_friction_cones_mu` friction cones [mu](https://scaron.info/robot-locomotion/friction-cones.html).
-- `max_step_height` defines the maximum step height allowed.
-- `max_step_length` defines the maximum step length allowed.
-- `max_base_roll` defines the maximum rotation along the robot's roll axis.
-- `min_base_roll` defines the minimum rotation along the robot's roll axis.
-- `max_base_pitch` defines the maximum rotation along the robot's pitch axis. 
-- `min_base_pitch` defines the minimum rotation along the robot's pitch axis.
-- `estimation_position_type [ground_truth (simulation only) | estimated_z]` .
-- `estimation_orientation_type [ground_truth (simulation only) | imu_magnetometer | imu_gyroscope]` .
-- `use_contact_sensors [true | false]` use the `hardware_interface::ContactSwitchSensorInterface` if available.
-- `compute_odom [true | false]` compute the odometry i.e. create the `odom -> base_footprint` transformation.
-- `activate_step_reflex [true | false]` activate the step reflex.
-- `activate_push_recovery [true | false]` activate the push recovery.
-- `initial_pose_simulation` Initial robot's pose in simulation.
-- `activate_com_z [true | false]` activate the control of the robot's height through the CoM task, otherwise use the waist task. By default it is true.
-- `activate_postural [true | false]` activate the postural task (the postural task is in charge of keeping the robot close to the standup pose), by default it is false.
-- `activate_angular_momentum [true | false]` activate the angular momentum task, by default it is true.
-- `activate_joint_position_limits [true | false]` activate the joint position limits constraint (the values are loaded from the URDF), by default it is false.
-- `regularization` regularization value for the solver, by default it is set to `1e-3` for the accelerations and `1e-6` for the forces.
-- `min_forces_weight` contact forces minimization task weight (higher values will reduce the contact forces produced by the solver), by default it is 0.0, i.e. not active.
-- `min_qddot_weight` joint accelerations minimization task weight (higher values will reduce the joint accelerations produced by the solver), by default it is 0.0, i.e. not active.
+```bash
+source install/setup.bash
+ros2 launch spot_description controller.launch.xml
+# Or:
+ros2 launch go1_description controller.launch.xml
 ```
 
-gains:
+The controller starts in its initial control mode. Stand-up, motion, planner
+admission and fault handling remain controller responsibilities. These
+simulation configurations do not establish hardware qualification.
 
-      Kp_leg: {haa: xxx, hfe: xxx, kfe:xxx}
-      Kd_leg: {haa: xxx, hfe: xxx, kfe: xxx}
+The repository owns `wolf_description_utils/worlds/empty.sdf`, a flat world
+without a separate world-asset dependency. Select another scene with
+`world_file:=/absolute/path/world.sdf`. World preparation adds missing Harmonic
+systems once, preserves existing system configuration, and keeps the original
+world file unchanged. Temporary world files are removed when Gazebo exits.
+The supported physics engine is DART; `headless:=true` on the world launch uses
+OGRE2 headless rendering. See the upstream
+[physics-engine](https://gazebosim.org/api/sim/8/physics.html) and
+[headless-rendering](https://gazebosim.org/api/sim/8/headless_rendering.html)
+contracts.
 
-      xx_foot:
-          Kp: {x: xxx, y: xxx, z: xxx, roll: 0, pitch: 0, yaw: 0}
-          Kd: {x: xxx, y: xxx, z: xxx, roll: 0, pitch: 0, yaw: 0}
-          type: [force|acceleration]
-          weight: xxx
+`load_global_gazebo_systems` defaults to false on the robot: the world owns
+sensor systems. Enable it explicitly only when embedding a robot in an
+externally managed world that lacks those systems.
 
-      waist:
-          Kp: {x: 0.0, y: 0.0, z: xxx, roll: xxx, pitch: xxx, yaw: xxx}
-          Kd: {x: 0.0, y: 0.0, z: xxx, roll: xxx, pitch: xxx, yaw: xxx}
-          type: [force|acceleration]
-          weight: xxx
+To attach the optional planner, install the full MPC source closure and pass
+`launch_planner:=true`. `planner_config_package` and
+`planner_config_directory` select the owner of the model's MPC configuration.
+The default values refer to that robot's directory in `wolf_planner`.
 
-      CoM:
-          Kp: {x: xxx, y: xxx z: xxx}
-          Kd: {x: xxx, y: xxx, z: xxx}
-          weight: xxx
+## Model and parameter contracts
 
-      angular_momentum:
-          weight: xxx
+A new robot package should provide:
 
-      postural:
-          weight: xxx
+- `robots/<robot>.urdf.xacro`, with its own geometry, inertia, joint axes and limits.
+- `robots/<robot>.srdf.xacro`, with the base, IMU, leg/contact groups and named
+  `standup`/`standdown` postures.
+- `params/<robot>_params.ros2.yaml`, containing controller-manager and
+  `wolf_controller` ROS 2 parameters.
+- A package-owned launch adapter and any additional meshes/sensor macros.
+
+Reuse macros for repeated interfaces instead of copying another robot's
+physical model. `quadruped_ros2_control` exposes twelve effort commands and the
+IMU state in a single system. Its command limits must equal the physical URDF
+limits: currently 50 Nm for Spot and 23.7 Nm for Go1.
+
+The controller needs a floating `world -> base_link` joint for its Euler-base
+rigid-body model. The simulator and robot-state publisher require the model
+rooted at `base_link`, obtained with `floating_base_link:=false`. The upload
+launch exposes both descriptions under distinct parameter-server nodes so one
+consumer cannot accidentally receive the other's root representation.
+
+Both quadrupeds also accept `gazebo:=false` for a model containing geometry and
+frames without Gazebo plugins, simulated sensors or `ros2_control` interfaces.
+The physical links, inertias, collisions and joint limits remain identical;
+`sensors:=true` still includes the sensor geometry and optical frames. This
+option is forwarded by `upload.launch.xml` and selected by the standalone
+display. It controls description content, independently of whether a simulator
+process is already running.
+
+The checked-in controller parameter files are templates. The controller's
+bringup resolves namespace, period, input device, velocity limits and odometry
+settings into a separate runtime file. `controller_params_file` must refer to
+that resolved file when exporting or spawning a controlled model independently.
+It must not point at an unresolved template.
+
+Most tuning belongs in the robot-owned parameter file:
+
+| Parameters | Purpose |
+| --- | --- |
+| `period`, controller-manager `update_rate` | Control timing; keep these consistent |
+| `default_duty_factor`, `default_swing_frequency`, `default_step_height` | Nominal gait timing and clearance |
+| `default_contact_threshold`, reflex/recovery settings | Contact estimation and recovery behavior |
+| `default_base_linear_velocity_*`, angular velocity, `max_*`/`min_*` | Command and posture limits |
+| `estimation_position_type`, `estimation_orientation_type` | Select supported controller estimators |
+| `publish_odom_msg`, `publish_odom_tf`, `tf_prefix` | ROS 2 output ownership and frame naming |
+| `gains.Kp_leg`, `gains.Kd_leg` | Leg joint impedance gains |
+| `gains.<leg>_foot`, `gains.waist`, `gains.com` | Foot, base and center-of-mass tasks |
+| `gains.angular_momentum`, postural and regularization settings | Additional whole-body objectives |
+
+The installed controller's parameter declarations are authoritative for accepted
+values and defaults. Changes to gains or limits require robot-specific dynamics
+and plant validation; a model from another quadruped is not a tuning substitute.
+
+## Inspect, export and spawn
+
+Inspect a quadruped or the retained arm geometry with:
+
+```bash
+ros2 launch wolf_description_utils standalone.launch.xml robot_model:=spot
+ros2 launch kinova_description display_kinova_robot.launch.py robot_model:=j2n4s300
 ```
 
-- `Kp_leg` and `Kd_leg` define the impedance gains for the the `hip abduction/adduction (haa)`, `hip flexion/extension (hfe)` and `knee flexion/extension (kfe)` joints in each leg. These gains are used for different things: 
-	- to zero the joints during the init phase.
-	- to perform a controlled shutdown in case of anomaly (using only the damping value of the impedance).
-	- to set the gains for the postural task.
-- The default tasks in WoLF are the following:
-	- `xx_foot` these tasks allow the robot to track the swing trajectories with its legs. Since we are working with a quadruped we usually have 4 of them defined as `left front (lf)`, `right front (rf)`, `left hind (lh)` and `right hind (rh)`.
-	- `waist` this task is used to control the attitude of the robot's base/trunk and its height if `activate_com_z` is false.
-	- `CoM` this task is used to stabilize the Center of Mass (CoM) of the robot with respect to its [support polygon](https://scaron.info/robot-locomotion/zmp-support-area.html) along x and y, and control the CoM height if `activate_com_z` is true.
-	- `postural` this task is used to impose a preferred joint configutation to the robot, by default the stand up posture is used. This task can be activated with `activate_postural` set to true.
-	- `angular_momentum` this task is used to counteract angular momentum variations generated on the robot's base/trunk by disturbances. This task can be activated with `activate_angular_momentum` set to true.
-	- `xx_arm` if the robot has an arm mounted on top, it is possible to add a task to control the arm end-effector position and orientation.
-- tasks' gains:
-	- `Kp` and `Kd` define the proportional and derivative gains for each task.
-	- `type  [force|acceleration]` by default the tasks' gains are defined as force gains meaning that `Kp` and `Kd` work as Cartesian impedance gains. Please check Appendix A in the following [paper](https://hal.archives-ouvertes.fr/hal-03005133/document) for a better explanation of Cartesian impedance.
-	- `weight` relative task weight. A higher value means that the selected task has a higher priority compared to the others and therefore the solver will try to minimize this task first.
+The standalone Spot display can include `arm_name:=kinova` for geometry review.
+There is no ROS 2 arm hardware/payload controller in this repository. An arm must
+not be selected for locomotion bringup until its joint interfaces, controller
+configuration and safety behavior have been integrated and qualified.
 
-## How to reset the robot pose and posture
+Export tools write to the requested directory without modifying installed
+package files. Additional arguments after `--` are passed literally to xacro:
 
-To reset the robot pose in gazebo you can simply use the gazebo's shortcut `ctrl-r`, this command should set the robot pose to the origin. Then, to reset the robot's posture run the following:
+```bash
+ros2 run wolf_description_utils create_urdf_model.sh \
+  --robot spot --destination /tmp/models -- floating_base_link:=false gazebo:=false
+ros2 run wolf_description_utils create_gazebo_model.sh \
+  --robot go1 --destination /tmp/models \
+  -- controller_params_file:=/absolute/path/resolved_controller.yaml
+```
 
-`rosrun wolf_description_utils go0`
+`go0` creates a new entity in an existing world from the description parameter
+servers; it does not reset or replace an existing entity. For example, after
+starting those servers and the world without spawning a robot:
 
-now your robot should be ready to stand up again!
+```bash
+ros2 run wolf_description_utils go0 --ros-args \
+  -p robot_model:=spot -p description:=gazebo_robot_description/description \
+  -p semantic_description:=robot_description_semantic/description \
+  -p sim_world_name:=empty
+```
 
-## How to define the standup and standdown posture
+Description-service requests and Gazebo operations have bounded timeouts. The
+semantic stand-down posture is applied through the package's Gazebo joint-reset
+system. A missing required reset plugin fails the spawn instead of silently
+using an unintended posture.
 
-To define the stand up and stand down posture in the SRDF file, you can use the `joint_state_publisher` by launching the following command in your terminal:
+## Validation
 
-`roslaunch wolf_description_utils standalone.launch robot_name:=your_robot`
+```bash
+colcon test --packages-select wolf_description_utils sensors_description
+colcon test-result --verbose
+```
 
-<p align="center">
-<img src="https://user-images.githubusercontent.com/4747910/154806597-4985929f-7dc1-4f8f-8aa2-5a6daad717be.png" alt="joint_state_publisher" width="400"/>
-</p>
+Tests expand the actual xacro models, check one-system/twelve-joint interfaces
+and effort limits, compare simulation and geometry-only physical models,
+expand every retained Kinova standalone model, verify
+namespaced sensor optical frames, and check idempotent world preparation and
+export argument validation. These checks complement native plugin builds and
+live Gazebo acceptance; they do not prove locomotion stability or timing.
 
-## Disclaimer
+## Branch reconciliation
 
-Some robots have been tuned better than others, please don't be sad if your favorite robot doesn't work perfectly.
-At the moment, the robots we feel more confident with are:
+The active ROS 2 line retains the `ros2-humble-ignition` history through
+`ros2-jazzy-gz`, then replaces distro-specific implementation branches with the
+single supported Jazzy/Harmonic configuration. Master commits `053a4ca` and
+`3edd6cb` introduced optional Gazebo model content; that behavior is preserved
+by the `gazebo` argument above, including the Go1 macro-call fix, and is covered
+by real xacro comparisons. The ROS 1 upload file is superseded by the ROS 2
+upload launch and typed description parameter server.
 
-- Spot
-- Go1
+The experimental `fix_multi_controller_manager` commit `3ec6008` attempted to
+consolidate Spot's per-leg systems with a classic Gazebo plugin and generic
+500 Nm limits. The shared `quadruped_ros2_control` macro supersedes that attempt
+with one Harmonic system, each robot's physical effort limits, and retained IMU
+interfaces. Historical branch tips can be archived without carrying obsolete
+runtime implementations into the active packages.
 
-Feel free to tune and share your parameters with us if you feel they improve the control of a specific robot :)
+## Licenses
 
-Extra robot descriptions are available [here](https://github.com/graiola/wolf_extra_descriptions).
-
-## Legal notes
-
-`wolf_description_utils` and `sensors_description` are licensed under a license GNU General Public License v3.0.
- For the robot descriptions all rights belong to their respective owners.
+Existing model assets, attribution and notices are preserved. The utility and
+sensor packages retain their GNU General Public License v3.0 declarations.
+Robot and Kinova model terms remain those of their respective owners; consult
+each package and its original notices.

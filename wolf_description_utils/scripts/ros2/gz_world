@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Run a Harmonic world with required systems and bounded temporary resources."""
+
+from pathlib import Path
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+
+SYSTEMS = (
+    ("Physics", "physics"), ("SceneBroadcaster", "scene-broadcaster"),
+    ("UserCommands", "user-commands"), ("Sensors", "sensors"),
+    ("Imu", "imu"), ("NavSat", "navsat"),
+    ("AirPressure", "air-pressure"), ("Magnetometer", "magnetometer"),
+)
+
+
+def resolve_system_plugin_prefix(distro=None):
+    if (distro or os.environ.get("ROS_DISTRO", "jazzy")) != "jazzy":
+        raise ValueError("The supported simulator tuple is ROS 2 Jazzy / Gazebo Harmonic.")
+    return "gz-sim"
+
+
+def prepare_world(source, directory):
+    """Add only missing systems, parsing once and leaving the source untouched."""
+    tree = ET.parse(source)
+    worlds = tree.getroot().findall("world")
+    if len(worlds) != 1:
+        raise ValueError("Expected one SDF world")
+    world = worlds[0]
+    existing = {plugin.get("name") for plugin in world.findall("plugin")}
+    for name, filename in SYSTEMS:
+        system_name = f"gz::sim::systems::{name}"
+        if system_name in existing:
+            continue
+        plugin = ET.SubElement(world, "plugin", {
+            "name": system_name, "filename": f"gz-sim-{filename}-system",
+        })
+        if name == "Sensors":
+            ET.SubElement(plugin, "render_engine").text = "ogre2"
+    target = Path(directory) / "world.sdf"
+    tree.write(target, encoding="utf-8", xml_declaration=True)
+    return target
+
+
+def prepend_path(environment, name, path):
+    if not Path(path).exists():
+        return
+    values = environment.get(name, "").split(os.pathsep)
+    environment[name] = os.pathsep.join(dict.fromkeys([str(path), *filter(None, values)]))
+
+
+def run_world(command, environment):
+    """Relay launch termination to Gazebo and reclaim its temporary world."""
+    process = subprocess.Popen(command, env=environment, start_new_session=True)
+    handlers = {}
+    def forward(signum, _frame):
+        if process.poll() is None:
+            os.killpg(process.pid, signum)
+    try:
+        for signum in (signal.SIGINT, signal.SIGTERM):
+            handlers[signum] = signal.signal(signum, forward)
+        return process.wait()
+    finally:
+        if process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+        for signum, handler in handlers.items():
+            signal.signal(signum, handler)
+
+
+def main(args=None):
+    import rclpy
+    from ament_index_python.packages import (
+        PackageNotFoundError, get_package_prefix, get_package_share_directory,
+    )
+    rclpy.init(args=args)
+    node = rclpy.create_node("gz_world")
+    defaults = {"world_file": "", "paused": False, "gui": True,
+                "headless": False, "debug": False, "simulator": "gz", "engine": "dart"}
+    try:
+        values = {name: node.declare_parameter(name, default).value
+                  for name, default in defaults.items()}
+        resolve_system_plugin_prefix()
+        if values["simulator"] != "gz":
+            raise ValueError("simulator must be gz")
+        if values["engine"] != "dart":
+            raise ValueError("The supported Harmonic physics engine is dart")
+        if not Path(values["world_file"]).is_file():
+            raise ValueError(f"World file does not exist: {values['world_file']}")
+        if shutil.which("gz") is None:
+            raise ValueError("Gazebo Harmonic CLI 'gz' is not installed")
+        environment = os.environ.copy()
+        resources = Path(get_package_share_directory("wolf_description_utils"))
+        for path in (resources / "worlds", resources / "models", Path(values["world_file"]).resolve().parent):
+            prepend_path(environment, "GZ_SIM_RESOURCE_PATH", path)
+        for package in ("gz_ros2_control", "wolf_description_utils"):
+            try:
+                prepend_path(environment, "GZ_SIM_SYSTEM_PLUGIN_PATH", Path(get_package_prefix(package)) / "lib")
+            except PackageNotFoundError:
+                pass
+        command = ["gz", "sim", "--physics-engine", "gz-physics-dartsim-plugin"]
+        if values["headless"] or not values["gui"]:
+            command.append("-s")
+        if values["headless"]:
+            command.append("--headless-rendering")
+        if not values["paused"]:
+            command.append("-r")
+        if values["debug"]:
+            command.extend(["-v", "4"])
+    except (ValueError, OSError, PackageNotFoundError) as exc:
+        node.get_logger().error(str(exc))
+        return 1
+    finally:
+        node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
+    try:
+        with tempfile.TemporaryDirectory(prefix="wolf_world_") as temporary:
+            world = prepare_world(values["world_file"], temporary)
+            return run_world([*command, str(world)], environment)
+    except (ValueError, OSError, ET.ParseError) as exc:
+        print(f"gz_world: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
