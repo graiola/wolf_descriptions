@@ -8,11 +8,16 @@ import xml.etree.ElementTree as ET
 
 import pytest
 import xacro
+from launch import LaunchContext
 
 ROOT = Path(__file__).resolve().parents[2]
 loader = SourceFileLoader("wolf_gz_world", str(ROOT / "wolf_description_utils/scripts/ros2/gz_world"))
 WORLD = module_from_spec(spec_from_loader(loader.name, loader))
 loader.exec_module(WORLD)
+
+planner_loader = SourceFileLoader("wolf_description_planner", str(ROOT / "wolf_description_utils/launch/planner.launch.py"))
+PLANNER = module_from_spec(spec_from_loader(planner_loader.name, planner_loader))
+planner_loader.exec_module(PLANNER)
 
 
 @pytest.fixture
@@ -113,3 +118,10 @@ def test_export_cli_rejects_invalid_paths_before_calling_ros(script):
     for args in ([], ["--robot"], ["--robot", "../escape"], ["--unknown"]):
         result = subprocess.run(command + args, capture_output=True)
         assert result.returncode == 2
+
+
+def test_paired_planner_rejects_unsupported_arm_before_export():
+    context = LaunchContext()
+    context.launch_configurations["arm_name"] = "kinova"
+    with pytest.raises(ValueError, match="Paired MPC does not support an arm"):
+        PLANNER._planner(context)

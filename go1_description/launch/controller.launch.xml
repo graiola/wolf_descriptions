@@ -31,6 +31,7 @@
   <arg name="plotjuggler_gui"    default="false" description="start plotjuggler" />
   <arg name="rviz_gui"           default="false" description="start rviz" />
   <arg name="plot_node_gui"      default="false" description="start controller's visualization node" />
+  <arg name="use_sim_time"       default="true" description="shared controller and planner simulation clock" />
 
   <!-- Odometry arguments -->
   <arg name="publish_odom_msg"   default="true" description="publish nav_msgs/Odometry" />
@@ -40,7 +41,10 @@
   <!-- Planner arguments -->
   <arg name="planner_config_package" default="wolf_planner"/>
   <arg name="planner_config_directory" default="config/robots/go1"/>
-  <arg name="launch_planner"     default="false" description="launch the MPC planner" />
+  <arg name="launch_planner"     default="true" description="start the paired MPC planner; false keeps controller-only bringup" />
+  <arg name="planner_type"       default="default" description="MPC plugin: default or adaptive" />
+  <arg name="planner_autostart"  default="true" description="request guarded MPC after operator stand-up; never performs stand-up" />
+  <arg name="planner_params_file" default="" description="additional planner ROS 2 parameters, applied last" />
 
   <!-- Include bringup launch with all args -->
   <include file="$(find-pkg-share wolf_controller)/launch/wolf_controller_bringup.launch.xml">
@@ -67,12 +71,16 @@
     <arg name="plotjuggler_gui"     value="$(var plotjuggler_gui)" />
     <arg name="rviz_gui"            value="$(var rviz_gui)" />
     <arg name="plot_node_gui"       value="$(var plot_node_gui)" />
+    <arg name="use_sim_time"        value="$(var use_sim_time)" />
     <arg name="publish_odom_msg"    value="$(var publish_odom_msg)" />
     <arg name="publish_odom_tf"     value="$(var publish_odom_tf)" />
     <arg name="controller_params_file" value="$(var controller_params_file)" />
     <arg name="planner_config_package" value="$(var planner_config_package)"/>
     <arg name="planner_config_directory" value="$(var planner_config_directory)"/>
     <arg name="launch_planner"      value="$(var launch_planner)" />
+    <arg name="planner_type"        value="$(var planner_type)" />
+    <arg name="planner_autostart"   value="$(var planner_autostart)" />
+    <arg name="planner_params_file" value="$(var planner_params_file)" />
   </include>
 
 </launch>

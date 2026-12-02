@@ -21,9 +21,9 @@ navigation configurations have been removed from the active packages.
 
 ## Build and launch
 
-Use the coordinated [WoLF setup](https://github.com/graiola/wolf-setup) source
-checkout so controller and description revisions agree. After a successful
-colcon build:
+Use the default coordinated [WoLF setup](https://github.com/graiola/wolf-setup)
+installation so controller, planner and description revisions agree. Source
+the workspace once and launch the robot:
 
 ```bash
 source install/setup.bash
@@ -32,9 +32,20 @@ ros2 launch spot_description controller.launch.xml
 ros2 launch go1_description controller.launch.xml
 ```
 
-The controller starts in its initial control mode. Stand-up, motion, planner
-admission and fault handling remain controller responsibilities. These
-simulation configurations do not establish hardware qualification.
+Each robot launch starts the controller and MPC planner with the same namespace,
+clock and physical model. `launch_planner:=false` is the explicit controller-only
+opt-out; use it with a `wolf-setup --controller-only` installation. Planner
+packages are resolved only when enabled, so the smaller installation remains
+usable without MPC dependencies.
+
+The controller starts in its initial control mode and waits for operator
+stand-up. `planner_autostart:=true` requests guarded MPC admission only after
+that transition and a valid policy/reference stream. It does not stand the
+robot up or send a motion command. Set `planner_autostart:=false` to inspect the
+planner while retaining operator mode selection, or `planner_type:=adaptive`
+to select the adaptive plugin. `robot_name` and `use_sim_time` apply to both
+components. Only one WoLF core is supported per process; namespace separation
+inside a single Gazebo process is insufficient for multiple robots.
 
 The repository owns `wolf_description_utils/worlds/empty.sdf`, a flat world
 without a separate world-asset dependency. Select another scene with
@@ -51,10 +62,15 @@ contracts.
 sensor systems. Enable it explicitly only when embedding a robot in an
 externally managed world that lacks those systems.
 
-To attach the optional planner, install the full MPC source closure and pass
-`launch_planner:=true`. `planner_config_package` and
-`planner_config_directory` select the owner of the model's MPC configuration.
-The default values refer to that robot's directory in `wolf_planner`.
+The shared `wolf_description_utils/launch/planner.launch.py` adapter expands
+the same robot xacro with the selected `sensors`, namespace and period. It keeps
+all physical links, inertias and joint limits while excluding simulation/control
+extensions and the controller's floating root. Its temporary URDF is removed at
+launch shutdown. The planner consumes the controller-selected velocity with
+managed trot/stance selection; standalone pose goals are disabled on this path.
+`planner_config_package` and `planner_config_directory` select the owner of the
+MPC tuning; their defaults refer to that robot's directory in `wolf_planner`.
+`planner_params_file` can supply explicit additional ROS 2 parameters.
 
 ## Model and parameter contracts
 
@@ -120,9 +136,10 @@ ros2 launch kinova_description display_kinova_robot.launch.py robot_model:=j2n4s
 ```
 
 The standalone Spot display can include `arm_name:=kinova` for geometry review.
-There is no ROS 2 arm hardware/payload controller in this repository. An arm must
-not be selected for locomotion bringup until its joint interfaces, controller
-configuration and safety behavior have been integrated and qualified.
+There is no ROS 2 arm hardware/payload controller in this repository. Paired MPC
+rejects a nonempty `arm_name` because the current twelve-joint locomotion contract
+does not control an arm. Arm/payload control needs a separate model, interface
+and safety integration before locomotion use.
 
 Export tools write to the requested directory without modifying installed
 package files. Additional arguments after `--` are passed literally to xacro:
@@ -160,10 +177,13 @@ colcon test-result --verbose
 
 Tests expand the actual xacro models, check one-system/twelve-joint interfaces
 and effort limits, compare simulation and geometry-only physical models,
-expand every retained Kinova standalone model, verify
+expand every retained Kinova standalone model, reject unsupported MPC arms, verify
 namespaced sensor optical frames, and check idempotent world preparation and
 export argument validation. These checks complement native plugin builds and
-live Gazebo acceptance; they do not prove locomotion stability or timing.
+live Gazebo acceptance; they do not prove locomotion stability or timing. In a
+complete workspace, `wolf_controller`'s launch tests also expand the public
+robot entrypoints, verify paired defaults and opt-outs, and compare the planner
+export against every physical simulation link/joint for both sensor selections.
 
 ## Branch reconciliation
 

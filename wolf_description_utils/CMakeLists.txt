@@ -12,7 +12,8 @@ target_compile_features(wolf_joint_position_reset_system PUBLIC cxx_std_17)
 target_link_libraries(wolf_joint_position_reset_system gz-sim8::gz-sim8 gz-plugin2::register)
 
 install(TARGETS wolf_joint_position_reset_system LIBRARY DESTINATION lib)
-install(DIRECTORY launch urdfs worlds DESTINATION share/${PROJECT_NAME})
+install(DIRECTORY launch urdfs worlds DESTINATION share/${PROJECT_NAME}
+  PATTERN "__pycache__" EXCLUDE PATTERN "*.pyc" EXCLUDE)
 install(PROGRAMS
   scripts/ros2/go0 scripts/ros2/description_loader scripts/ros2/gz_world
   scripts/create_urdf_model.sh scripts/create_gazebo_model.sh
