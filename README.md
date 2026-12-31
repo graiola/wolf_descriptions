@@ -155,11 +155,21 @@ Inspect a quadruped or the retained arm geometry from the setup checkout with:
 ./run_docker.sh --gui -- ros2 launch kinova_description display_kinova_robot.launch.py robot_model:=j2n4s300
 ```
 
-The standalone Spot display can include `arm_name:=kinova` for geometry review.
-There is no ROS 2 arm hardware/payload controller in this repository. Paired MPC
-rejects a nonempty `arm_name` because the current twelve-joint locomotion contract
-does not control an arm. Arm/payload control needs a separate model, interface
-and safety integration before locomotion use.
+The standalone Spot display accepts `arm_name:=kinova` for geometry review.
+The optional Spot controller launch profile includes the M1N4S200 model and
+its matching SRDF. In a development image containing this source, launch it with:
+
+```bash
+./run_docker.sh --gui -- ros2 launch spot_description controller.launch.xml arm_name:=kinova
+```
+
+The same Gazebo system exposes four additional effort commands with position,
+velocity and effort state, for 16 actuator joints in total. The arm starts at the
+arm coordinates of the semantic stand-down posture. The fingers are fixed.
+The arm payload is off by default. With the arm selected, bringup defaults to
+controller-only mode, and the paired MPC launch rejects the arm model if
+explicitly enabled. This profile is a source candidate for simulation
+qualification.
 
 Run the following export/spawn commands inside an application container
 (`./run_docker.sh` opens a shell). Export tools write to the requested directory
@@ -201,7 +211,7 @@ with testing enabled. The deployed image contains installed packages, without
 the source workspace or colcon build tree:
 
 ```bash
-colcon test --packages-select wolf_description_utils sensors_description vision60_description
+colcon test --packages-select wolf_description_utils sensors_description spot_description vision60_description
 colcon test-result --verbose
 ```
 

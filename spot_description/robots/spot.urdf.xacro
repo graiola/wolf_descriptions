@@ -652,6 +652,10 @@
         <xacro:include filename="$(find spot_description)/urdfs/accessories.urdf.xacro" />
     </xacro:if>
 
+    <xacro:if value="$(eval arm_name != '')">
+        <xacro:include filename="$(find spot_description)/urdfs/arm/$(arg arm_name)_adapter.urdf.xacro" />
+    </xacro:if>
+
     <xacro:if value="$(arg gazebo)">
         <!-- IMU sensor -->
         <xacro:imu_sensor
@@ -671,16 +675,14 @@
         </xacro:imu_sensor>
 
         <!-- ROS2 control -->
-        <xacro:quadruped_ros2_control imu_name="imu" imu_frame="trunk_imu" effort_limit="50.0"/>
+        <xacro:quadruped_ros2_control imu_name="imu" imu_frame="trunk_imu" effort_limit="50.0"
+            extra_actuators="$(eval 'spot_' + arm_name + '_actuators' if arm_name else '')"/>
 
         <!-- Extensions -->
         <xacro:leg_gazebo prefix="rf" robot_name="$(arg robot_name)" load_force_sensors="$(arg load_force_sensors)"/>
         <xacro:leg_gazebo prefix="lf" robot_name="$(arg robot_name)" load_force_sensors="$(arg load_force_sensors)"/>
         <xacro:leg_gazebo prefix="rh" robot_name="$(arg robot_name)" load_force_sensors="$(arg load_force_sensors)"/>
         <xacro:leg_gazebo prefix="lh" robot_name="$(arg robot_name)" load_force_sensors="$(arg load_force_sensors)"/>
-    </xacro:if>
-    <xacro:if value="$(eval arm_name != '')">
-        <xacro:include filename="$(find spot_description)/urdfs/arm/$(arg arm_name)_adapter.urdf.xacro" />
     </xacro:if>
 
 </robot>

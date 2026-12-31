@@ -12,4 +12,12 @@
 <xacro:include filename="$(find kinova_description)/urdf/m1n4s200.xacro"/>
 <xacro:m1n4s200  base_parent="kinova_adapter_link" prefix="kinova"/>
 
+<!-- Use the arm model's effort limits and the Spot+Kinova stand-down posture. -->
+<xacro:macro name="spot_kinova_actuators">
+    <xacro:effort_joint name="kinova_joint_1" effort_limit="${joint_1_torque_limit}" initial_position="0.0"/>
+    <xacro:effort_joint name="kinova_joint_2" effort_limit="${joint_2_torque_limit}" initial_position="4.0"/>
+    <xacro:effort_joint name="kinova_joint_3" effort_limit="${joint_3_torque_limit}" initial_position="5.6"/>
+    <xacro:effort_joint name="kinova_joint_4" effort_limit="${joint_4_torque_limit}" initial_position="3.14"/>
+</xacro:macro>
+
 </robot>

@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://ros.org/wiki/xacro">
-  <!-- One system owns all leg interfaces. Limits come from the robot model. -->
+  <!-- One system owns all actuator interfaces. Limits come from the robot model. -->
   <xacro:macro name="effort_joint" params="name effort_limit initial_position:=0.0">
     <joint name="${name}">
       <command_interface name="effort">
@@ -19,13 +19,16 @@
   </xacro:macro>
   <!-- Initial positions are robot data. Mirrored HAA values avoid duplicating a
        complete hardware system for robots with a nonzero starting posture. -->
-  <xacro:macro name="quadruped_ros2_control" params="effort_limit imu_name:='' imu_frame:='' hardware_plugin:='gz_ros2_control/GazeboSimSystem' left_haa_initial:=0.0 right_haa_initial:=0.0 hfe_initial:=0.0 kfe_initial:=0.0">
+  <xacro:macro name="quadruped_ros2_control" params="effort_limit imu_name:='' imu_frame:='' hardware_plugin:='gz_ros2_control/GazeboSimSystem' left_haa_initial:=0.0 right_haa_initial:=0.0 hfe_initial:=0.0 kfe_initial:=0.0 extra_actuators:=''">
     <ros2_control name="quadruped_system" type="system">
       <hardware><plugin>${hardware_plugin}</plugin></hardware>
       <xacro:leg_ros2_control_joints prefix="lf" effort_limit="${effort_limit}" haa_initial="${left_haa_initial}" hfe_initial="${hfe_initial}" kfe_initial="${kfe_initial}"/>
       <xacro:leg_ros2_control_joints prefix="lh" effort_limit="${effort_limit}" haa_initial="${left_haa_initial}" hfe_initial="${hfe_initial}" kfe_initial="${kfe_initial}"/>
       <xacro:leg_ros2_control_joints prefix="rf" effort_limit="${effort_limit}" haa_initial="${right_haa_initial}" hfe_initial="${hfe_initial}" kfe_initial="${kfe_initial}"/>
       <xacro:leg_ros2_control_joints prefix="rh" effort_limit="${effort_limit}" haa_initial="${right_haa_initial}" hfe_initial="${hfe_initial}" kfe_initial="${kfe_initial}"/>
+      <xacro:if value="${extra_actuators != ''}">
+        <xacro:call macro="${extra_actuators}"/>
+      </xacro:if>
       <xacro:if value="${imu_name != ''}">
         <sensor name="${imu_name}">
           <param name="frame_id">${imu_frame}</param>

@@ -3,6 +3,7 @@
 
   <!-- Robot related arguments -->
   <arg name="robot_name"         default=""      description="robot namespace" />
+  <arg name="arm_name"          default=""      description="optional simulation payload: kinova" />
   <arg name="sensors"            default="false" description="activate robot's sensors" />
   <arg name="period"             default="0.001" description="controller period" />
   <arg name="max_vel_x"          default="0.8"   description="maximum linear velocity x" />
@@ -41,7 +42,7 @@
   <!-- Planner arguments -->
   <arg name="planner_config_package" default="wolf_planner"/>
   <arg name="planner_config_directory" default="config/robots/spot"/>
-  <arg name="launch_planner"     default="true" description="start the paired MPC planner; false keeps controller-only bringup" />
+  <arg name="launch_planner"     default="$(eval '\'$(var arm_name)\' == \'\'')" description="start paired MPC for leg-only Spot" />
   <arg name="planner_type"       default="default" description="MPC plugin: default or adaptive" />
   <arg name="planner_autostart"  default="true" description="request guarded MPC after operator stand-up; never performs stand-up" />
   <arg name="planner_params_file" default="" description="additional planner ROS 2 parameters, applied last" />
@@ -49,6 +50,7 @@
   <!-- Include bringup launch with all args -->
   <include file="$(find-pkg-share wolf_controller)/launch/wolf_controller_bringup.launch.xml">
     <arg name="robot_model"         value="spot" />
+    <arg name="arm_name"            value="$(var arm_name)" />
     <arg name="robot_name"          value="$(var robot_name)" />
     <arg name="sensors"             value="$(var sensors)" />
     <arg name="period"              value="$(var period)" />
