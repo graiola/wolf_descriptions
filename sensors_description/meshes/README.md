@@ -1,6 +1,6 @@
 # Shared LiDAR visual
 
-`velodyne/velodyne.dae` is the identical visual previously stored as
+`velodyne/velodyne.dae` is a byte-preserved shared visual from the source assets
 `spot_description/meshes/velo.dae`, `go1_description/meshes/lidar.dae` and
 `vision60_description/meshes/accessories/lidar.dae`. The accompanying
 `velodyne/spot_mat.png` is the original Spot texture named by the DAE.

@@ -1,7 +1,7 @@
 # Vision60 description
 
-Vision60 is a normal robot package in `wolf_descriptions`, alongside Spot and
-Go1. It owns the robot's geometry, asymmetric leg offsets, inertias, limits,
+Vision60 is a quadruped description package in `wolf_descriptions`, alongside
+Spot and Go1. It owns the robot's geometry, asymmetric leg offsets, inertias, limits,
 sensor mounts, semantic postures and controller tuning. Sensor implementations,
 LiDAR assets, ROS 2 effort interfaces, model export, description loading and
 Gazebo helpers come from `sensors_description` and `wolf_description_utils`.
@@ -86,8 +86,8 @@ simulator. An external simulator owner must resolve and stage that file before
 spawning a model which references it. `params/nav2.yaml` retains robot-specific
 navigation data; the consuming navigation provider owns its launch and runtime.
 
-MPC tuning is owned by `wolf_planner/config/robots/vision60`. There is no copied
-planner model or Vision60 Python exporter. For direct inspection, use the shared
+MPC tuning is owned by `wolf_planner/config/robots/vision60`. The shared model
+exporter supplies the selected physical model. For direct inspection, use the shared
 `wolf_description_utils` export tools with `robot_model:=vision60` or their
 `--robot vision60` CLI option. The model accepts `gazebo:=false` to omit simulator
 extensions and `floating_base_link:=false` to keep `base_link` as the root.
@@ -98,7 +98,7 @@ extensions and `floating_base_link:=false` to keep `base_link` as the root.
 geometry and physical accessory mounts, `meshes/` contains the exact referenced
 robot asset closure, `params/` contains controller/navigation/bridge data and
 `launch/` contains the standard XML entrypoint. See [ASSETS.md](ASSETS.md) for
-source attribution and the shared LiDAR texture repair.
+source attribution, asset hashes and the shared LiDAR visual.
 
 Run the source checks in a prepared builder/development container after building
 the coordinated workspace with testing enabled. The deployed runtime image
@@ -117,4 +117,3 @@ compare simulator/controller/planner physical models and check the external
 simulator ownership and controller-only paths. Numerical model checks and live
 plant acceptance remain distinct. The supplied dynamics are simulation data;
 this package does not add a validated Vision60 hardware interface or arm control.
-The Isaac plant path is not qualified by these Gazebo model/launch checks.
