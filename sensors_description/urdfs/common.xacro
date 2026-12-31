@@ -4,7 +4,7 @@
 
 	<xacro:property name="PI" value="3.1415926535897931"/>
 
-	<!-- TODO checks the imu properties -->
+	<!-- Nominal simulated IMU noise parameters; not calibrated hardware measurements. -->
 	<!-- Microstrain kvh1775 IMU -->
 	<xacro:property name="kvh_1775_vel_mean" value="0" />
 	<xacro:property name="kvh_1775_vel_stddev" value="2e-4" />

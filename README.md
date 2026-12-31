@@ -3,8 +3,7 @@
 Robot descriptions and simulation tools for **ROS 2 Jazzy, Ubuntu 24.04 and
 Gazebo Harmonic**. Spot, Go1 and Vision60 use one effort-controlled `ros2_control` system
 per quadruped. Shared sensor macros preserve their optical and inertial frame
-contracts. Kinova models remain available for visualization and future payload
-integration.
+contracts. Kinova models are available for geometry visualization only.
 
 | Package | Responsibility |
 | --- | --- |
@@ -18,8 +17,6 @@ integration.
 Vision60 uses the same shared sensor, control and model-export helpers as the
 other quadrupeds. MPC tuning lives in `wolf_planner/config/robots/vision60`;
 its navigation parameters remain robot data, while Tactix owns navigation launch.
-Husky, wheeled control macros, ROS 1 launch/transmission code and legacy
-navigation configurations have been removed from the active packages.
 
 ## Build the image and launch
 
@@ -218,26 +215,11 @@ complete workspace, `wolf_controller`'s launch tests also expand the public
 robot entrypoints, verify paired defaults and opt-outs, and compare the planner
 export against every physical simulation link/joint for both sensor selections.
 
-## Branch reconciliation
-
-The active ROS 2 line retains the `ros2-humble-ignition` history through
-`ros2-jazzy-gz`, then replaces distro-specific implementation branches with the
-single supported Jazzy/Harmonic configuration. Master commits `053a4ca` and
-`3edd6cb` introduced optional Gazebo model content; that behavior is preserved
-by the `gazebo` argument above, including the Go1 macro-call fix, and is covered
-by real xacro comparisons. The ROS 1 upload file is superseded by the ROS 2
-upload launch and typed description parameter server.
-
-The experimental `fix_multi_controller_manager` commit `3ec6008` attempted to
-consolidate Spot's per-leg systems with a classic Gazebo plugin and generic
-500 Nm limits. The shared `quadruped_ros2_control` macro supersedes that attempt
-with one Harmonic system, each robot's physical effort limits, and retained IMU
-interfaces. Historical branch tips can be archived without carrying obsolete
-runtime implementations into the active packages.
-
 ## Licenses
 
-Existing model assets, attribution and notices are preserved. The utility and
-sensor packages retain their GNU General Public License v3.0 declarations.
-Robot and Kinova model terms remain those of their respective owners; consult
-each package and its original notices.
+Model asset attribution and notices are part of their source packages. The
+utility and sensor packages declare GNU General Public License v3.0.
+Robot and Kinova model terms belong to their respective owners; consult
+each package and its original notices. Go1's package manifest does not specify
+resolved license terms; do not infer a redistribution license from the other
+robot packages.
