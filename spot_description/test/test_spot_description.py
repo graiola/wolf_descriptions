@@ -112,3 +112,25 @@ def test_public_launch_defaults_to_paired_planner_only_for_leg_only_spot(arm, pl
         passed = bringup.find(f"arg[@name='{name}']").get("value")
         assert perform_substitutions(context, parser.parse_substitution(passed)) == context.launch_configurations[name]
     assert IfCondition(parser.parse_substitution("$(var launch_planner)")).evaluate(context) is planner
+
+@pytest.mark.parametrize(("arm", "override", "expected"), [
+    ("", None, "[0,0,0]"),
+    ("kinova", None, "[0.0,0.0,0.12]"),
+    ("kinova", "[1.0,2.0,0.3]", "[1.0,2.0,0.3]"),
+])
+def test_spot_kinova_defaults_to_clearance_above_the_ground(arm, override, expected):
+    from launch import LaunchContext
+    from launch.actions import DeclareLaunchArgument
+    from launch.frontend import Parser
+    from launch.utilities import perform_substitutions
+
+    parser = Parser()
+    launch = ET.parse(PACKAGE / "launch/controller.launch.xml")
+    context = LaunchContext()
+    context.launch_configurations["arm_name"] = arm
+    if override is not None:
+        context.launch_configurations["initial_xyz"] = override
+    default = launch.find("arg[@name='initial_xyz']").get("default")
+    DeclareLaunchArgument("initial_xyz", default_value=parser.parse_substitution(default)).execute(context)
+    passed = launch.find("include/arg[@name='initial_xyz']").get("value")
+    assert perform_substitutions(context, parser.parse_substitution(passed)) == expected

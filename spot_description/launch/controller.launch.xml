@@ -19,7 +19,8 @@
   <arg name="gazebo_debug"       default="false" description="activate gazebo debug" />
   <arg name="engine"            default="dart"    description="Gazebo Harmonic physics engine" />
   <arg name="spawn_robot"        default="true"  description="spawn the robot in gazebo" />
-  <arg name="initial_xyz"        default="[0,0,0]" description="initial robot xyz position" />
+  <!-- Keep the Kinova collision geometry above the ground during the Gazebo reset. -->
+  <arg name="initial_xyz" default="$(eval '\'[0.0,0.0,0.12]\' if \'$(var arm_name)\' == \'kinova\' else \'[0,0,0]\'')" description="initial robot xyz position" />
   <arg name="initial_rpy"        default="[0,0,0]" description="initial robot rpy position" />
   <arg name="world_name"         default="empty" description="load a specific world" />
   <arg name="world_file" default="$(find-pkg-share wolf_description_utils)/worlds/$(var world_name).sdf"
