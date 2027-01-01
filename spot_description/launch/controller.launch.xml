@@ -38,6 +38,7 @@
   <!-- Odometry arguments -->
   <arg name="publish_odom_msg"   default="true" description="publish nav_msgs/Odometry" />
   <arg name="publish_odom_tf"    default="true" description="publish odom tf frame" />
+  <arg name="wpg_require_measured_touchdown" default="false" description="use contact-confirmed WPG and bounded touchdown recovery"/>
   <arg name="controller_params_file" default="/tmp/wolf_controller_params/spot_params_$(var robot_name).ros2.yaml" description="shared resolved ROS2 controller params file" />
 
   <!-- Planner arguments -->
@@ -77,6 +78,7 @@
     <arg name="use_sim_time"        value="$(var use_sim_time)" />
     <arg name="publish_odom_msg"    value="$(var publish_odom_msg)" />
     <arg name="publish_odom_tf"     value="$(var publish_odom_tf)" />
+    <arg name="wpg_require_measured_touchdown" value="$(var wpg_require_measured_touchdown)" />
     <arg name="controller_params_file" value="$(var controller_params_file)" />
     <arg name="planner_config_package" value="$(var planner_config_package)"/>
     <arg name="planner_config_directory" value="$(var planner_config_directory)"/>
