@@ -16,22 +16,25 @@ def _planner(context):
     def value(name):
         return LaunchConfiguration(name).perform(context)
 
-    # A twelve-leg-joint MPC model cannot silently discard a moving arm or its
-    # payload. The retained arm display is separate from locomotion bringup.
-    if value("arm_name"):
+    robot = value("robot_model")
+    arm = value("arm_name")
+    profile = value("mpc_contract_profile")
+    coupled = (robot, arm, profile) == ("spot", "kinova", "spot_kinova_v1")
+    if arm and not coupled:
         raise ValueError("Paired MPC does not support an arm; arm/payload control needs a qualified model and controller contract")
+    if profile and not coupled:
+        raise ValueError("The coupled MPC profile requires the Spot+Kinova model")
 
     temporary = TemporaryDirectory(prefix="wolf_planner_model_")
     try:
         model = value("urdf_file")
         if not model:
-            robot = value("robot_model")
             share = Path(get_package_share_directory(robot + "_description"))
             document = xacro.process_file(
                 str(share / "robots" / (robot + ".urdf.xacro")),
                 mappings={
                     "robot_name": value("robot_name"), "sensors": value("sensors"),
-                    "period": value("period"), "arm_name": "",
+                    "period": value("period"), "arm_name": arm,
                     "floating_base_link": "false", "gazebo": "false",
                 },
             ).toxml()
@@ -39,6 +42,14 @@ def _planner(context):
             if (root.find("gazebo") is not None or root.find("ros2_control") is not None
                     or root.find("joint[@type='floating']") is not None):
                 raise ValueError("The planner export must contain the physical model without simulator extensions or a floating root")
+            if coupled:
+                # The numerical collision model is generated in a temporary directory.
+                for mesh in root.iter("mesh"):
+                    uri = mesh.get("filename", "")
+                    if uri.startswith("package://"):
+                        package, _, asset = uri.removeprefix("package://").partition("/")
+                        mesh.set("filename", str(Path(get_package_share_directory(package)) / asset))
+                document = ET.tostring(root, encoding="unicode")
             model = str(Path(temporary.name) / (robot + ".urdf"))
             Path(model).write_text(document, encoding="utf-8")
 
@@ -73,7 +84,8 @@ def generate_launch_description():
         "robot_model": ("spot", "Robot description package prefix"),
         "sensors": ("false", "Use the same physical sensor payload as the controller"),
         "period": ("0.001", "Use the controller description period"),
-        "arm_name": ("", "Arms are not supported by the locomotion planner contract"),
+        "arm_name": ("", "Optional physical arm model"),
+        "mpc_contract_profile": ("", "Opt-in versioned planner/controller model profile"),
         "config_package": ("wolf_planner", "Package owning the MPC configuration"),
         "config_directory": ("", "Package-relative MPC configuration directory"),
         "planner_type": ("default", "MPC plugin: default or adaptive"),

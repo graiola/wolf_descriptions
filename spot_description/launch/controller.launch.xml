@@ -38,13 +38,14 @@
   <!-- Odometry arguments -->
   <arg name="publish_odom_msg"   default="true" description="publish nav_msgs/Odometry" />
   <arg name="publish_odom_tf"    default="true" description="publish odom tf frame" />
-  <arg name="wpg_require_measured_touchdown" default="false" description="use contact-confirmed WPG and bounded touchdown recovery"/>
+  <arg name="mpc_contract_profile" default="" description="opt in to spot_kinova_v1 with arm_name:=kinova"/>
+  <arg name="wpg_require_measured_touchdown" default="$(eval '\'$(var mpc_contract_profile)\' == \'spot_kinova_v1\'')" description="use contact-confirmed WPG and bounded touchdown recovery"/>
   <arg name="controller_params_file" default="/tmp/wolf_controller_params/spot_params_$(var robot_name).ros2.yaml" description="shared resolved ROS2 controller params file" />
 
   <!-- Planner arguments -->
   <arg name="planner_config_package" default="wolf_planner"/>
-  <arg name="planner_config_directory" default="config/robots/spot"/>
-  <arg name="launch_planner"     default="$(eval '\'$(var arm_name)\' == \'\'')" description="start paired MPC for leg-only Spot" />
+  <arg name="planner_config_directory" default="$(eval '\'config/robots/spot_kinova\' if \'$(var mpc_contract_profile)\' == \'spot_kinova_v1\' else \'config/robots/spot\'')"/>
+  <arg name="launch_planner"     default="$(eval '\'$(var arm_name)\' == \'\' or \'$(var mpc_contract_profile)\' == \'spot_kinova_v1\'')" description="start the selected paired MPC profile" />
   <arg name="planner_type"       default="default" description="MPC plugin: default or adaptive" />
   <arg name="planner_autostart"  default="true" description="request guarded MPC after operator stand-up; never performs stand-up" />
   <arg name="planner_params_file" default="" description="additional planner ROS 2 parameters, applied last" />
@@ -80,6 +81,7 @@
     <arg name="publish_odom_tf"     value="$(var publish_odom_tf)" />
     <arg name="wpg_require_measured_touchdown" value="$(var wpg_require_measured_touchdown)" />
     <arg name="controller_params_file" value="$(var controller_params_file)" />
+    <arg name="mpc_contract_profile" value="$(var mpc_contract_profile)" />
     <arg name="planner_config_package" value="$(var planner_config_package)"/>
     <arg name="planner_config_directory" value="$(var planner_config_directory)"/>
     <arg name="launch_planner"      value="$(var launch_planner)" />
