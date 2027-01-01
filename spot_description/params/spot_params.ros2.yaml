@@ -52,8 +52,8 @@
         Kd_arm: {j0: 2.0, j1: 6.0, j2: 5.0, j3: 1.0}
         kinova_end_effector:
             type: acceleration
-            Kp: {x: 100.0, y: 100.0, z: 100.0, roll: 0.0, pitch: 0.0, yaw: 0.0}
-            Kd: {x: 10.0, y: 10.0, z: 10.0, roll: 0.0, pitch: 0.0, yaw: 0.0}
+            Kp: {x: 144.0, y: 144.0, z: 144.0, roll: 0.0, pitch: 0.0, yaw: 0.0}
+            Kd: {x: 18.0, y: 18.0, z: 18.0, roll: 0.0, pitch: 0.0, yaw: 0.0}
             # Give translation enough authority to hold under stance loading.
             weight: 30.0
 
