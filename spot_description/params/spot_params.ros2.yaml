@@ -19,6 +19,7 @@
     arm_wpg_step_height: 0.06
     default_contact_threshold: 25.0
     wpg_require_measured_touchdown: ${WPG_REQUIRE_MEASURED_TOUCHDOWN}
+    powered_park: ${POWERED_PARK}
     mpc_contract_profile: "${MPC_CONTRACT_PROFILE}"
     default_base_linear_velocity_x: ${MAX_VEL_X}
     default_base_linear_velocity_y: ${MAX_VEL_Y}
