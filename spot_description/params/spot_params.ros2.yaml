@@ -47,10 +47,9 @@
         Kp_leg: {haa: 100.0, hfe: 100.0, kfe: 1.0}
         Kd_leg: {haa: 1.0, hfe: 1.0, kfe: 0.1}
 
-        # Loaded only for Spot+Kinova. Values follow the original Kinova
-        # profile; the four-DoF Cartesian objective tracks translation.
+        # Spot+Kinova joint impedance during startup and posture transitions.
         Kp_arm: {j0: 50.0, j1: 50.0, j2: 50.0, j3: 50.0}
-        Kd_arm: {j0: 1.0, j1: 1.0, j2: 1.0, j3: 1.0}
+        Kd_arm: {j0: 2.0, j1: 6.0, j2: 5.0, j3: 1.0}
         kinova_end_effector:
             type: acceleration
             Kp: {x: 100.0, y: 100.0, z: 100.0, roll: 0.0, pitch: 0.0, yaw: 0.0}

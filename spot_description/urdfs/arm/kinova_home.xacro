@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <!-- Shared by the semantic reference and the simulator reset. -->
+  <xacro:property name="kinova_home_joint_1" value="0.0"/>
+  <xacro:property name="kinova_home_joint_2" value="3.4"/>
+  <xacro:property name="kinova_home_joint_3" value="5.0"/>
+  <xacro:property name="kinova_home_joint_4" value="3.14"/>
+</robot>

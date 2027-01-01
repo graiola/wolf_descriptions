@@ -1,5 +1,6 @@
 <?xml version="1.0" ?>
 <robot name="spot" xmlns:xacro="http://ros.org/wiki/xacro">
+   <xacro:include filename="../urdfs/arm/kinova_home.xacro"/>
 
    <group name="base">
      <link name="base_link"/>
@@ -76,10 +77,10 @@
       <joint name="rh_haa_joint" value="-0.20"/>
       <joint name="rh_hfe_joint" value="0.70"/>
       <joint name="rh_kfe_joint" value="-1.35"/>
-      <joint name="kinova_joint_1" value="0.0"/>
-      <joint name="kinova_joint_2" value="4.0"/>
-      <joint name="kinova_joint_3" value="5.6"/>
-      <joint name="kinova_joint_4" value="3.14"/>
+      <joint name="kinova_joint_1" value="${kinova_home_joint_1}"/>
+      <joint name="kinova_joint_2" value="${kinova_home_joint_2}"/>
+      <joint name="kinova_joint_3" value="${kinova_home_joint_3}"/>
+      <joint name="kinova_joint_4" value="${kinova_home_joint_4}"/>
     </group_state>
     <group_state group="chains" name="standdown">
       <joint name="lf_haa_joint" value="0.6"/>
@@ -94,9 +95,9 @@
       <joint name="rh_haa_joint" value="-0.6"/>
       <joint name="rh_hfe_joint" value="1.35"/>
       <joint name="rh_kfe_joint" value="-2.7"/>
-      <joint name="kinova_joint_1" value="0.0"/>
-      <joint name="kinova_joint_2" value="4.0"/>
-      <joint name="kinova_joint_3" value="5.6"/>
-      <joint name="kinova_joint_4" value="3.14"/>
+      <joint name="kinova_joint_1" value="${kinova_home_joint_1}"/>
+      <joint name="kinova_joint_2" value="${kinova_home_joint_2}"/>
+      <joint name="kinova_joint_3" value="${kinova_home_joint_3}"/>
+      <joint name="kinova_joint_4" value="${kinova_home_joint_4}"/>
     </group_state>
 </robot>
