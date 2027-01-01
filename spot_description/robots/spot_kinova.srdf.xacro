@@ -82,19 +82,20 @@
       <joint name="kinova_joint_3" value="${kinova_home_joint_3}"/>
       <joint name="kinova_joint_4" value="${kinova_home_joint_4}"/>
     </group_state>
+    <!-- Keep clearance beneath the loaded base as the feet finish the crouch. -->
     <group_state group="chains" name="standdown">
       <joint name="lf_haa_joint" value="0.6"/>
-      <joint name="lf_hfe_joint" value="1.35"/>
-      <joint name="lf_kfe_joint" value="-2.7"/>
+      <joint name="lf_hfe_joint" value="1.20"/>
+      <joint name="lf_kfe_joint" value="-2.40"/>
       <joint name="rf_haa_joint" value="-0.6"/>
-      <joint name="rf_hfe_joint" value="1.35"/>
-      <joint name="rf_kfe_joint" value="-2.7"/>
+      <joint name="rf_hfe_joint" value="1.20"/>
+      <joint name="rf_kfe_joint" value="-2.40"/>
       <joint name="lh_haa_joint" value="0.6"/>
-      <joint name="lh_hfe_joint" value="1.35"/>
-      <joint name="lh_kfe_joint" value="-2.7"/>
+      <joint name="lh_hfe_joint" value="1.20"/>
+      <joint name="lh_kfe_joint" value="-2.40"/>
       <joint name="rh_haa_joint" value="-0.6"/>
-      <joint name="rh_hfe_joint" value="1.35"/>
-      <joint name="rh_kfe_joint" value="-2.7"/>
+      <joint name="rh_hfe_joint" value="1.20"/>
+      <joint name="rh_kfe_joint" value="-2.40"/>
       <joint name="kinova_joint_1" value="${kinova_home_joint_1}"/>
       <joint name="kinova_joint_2" value="${kinova_home_joint_2}"/>
       <joint name="kinova_joint_3" value="${kinova_home_joint_3}"/>
