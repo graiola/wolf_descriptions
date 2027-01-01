@@ -79,6 +79,9 @@ def test_control_interfaces_match_physical_and_semantic_model(description_index,
     }
     if arm:
         assert urdf.find("link[@name='kinova_end_effector']") is not None
+        mount = urdf.find("joint[@name='joint_base_robots']/origin")
+        deck = urdf.find("link[@name='base_link']/collision/geometry/box")
+        assert float(mount.get("xyz").split()[2]) == float(deck.get("size").split()[2]) / 2
         for mesh in urdf.findall(".//mesh"):
             uri = mesh.get("filename")
             if uri.startswith("package://kinova_description/"):

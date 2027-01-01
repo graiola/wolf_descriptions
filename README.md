@@ -165,7 +165,9 @@ its matching SRDF. In a development image containing this source, launch it with
 
 The same Gazebo system exposes four additional effort commands with position,
 velocity and effort state, for 16 actuator joints in total. The arm starts at the
-arm coordinates of the semantic stand-down posture. The fingers are fixed.
+arm coordinates of the semantic stand-down posture. The pedestal sits on
+the Spot base's modeled top deck with both collision meshes present.
+The fingers are fixed.
 The arm payload is off by default. With the arm selected, bringup defaults to
 controller-only mode, and the paired MPC launch rejects the arm model if
 explicitly enabled. This profile is a source candidate for simulation

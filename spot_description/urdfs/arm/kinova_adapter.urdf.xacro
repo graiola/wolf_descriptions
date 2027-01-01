@@ -6,7 +6,8 @@
 <joint name="joint_base_robots" type="fixed">
        <parent link="base_link"/>
        <child link="kinova_adapter_link"/>
-       <origin xyz="0.35 0.0 -0.08" rpy="0 0 0"/>
+       <!-- The pedestal mesh starts at its joint origin and sits on the top deck. -->
+       <origin xyz="0.35 0.0 ${base_height / 2}" rpy="0 0 0"/>
 </joint>
 
 <xacro:include filename="$(find kinova_description)/urdf/m1n4s200.xacro"/>
