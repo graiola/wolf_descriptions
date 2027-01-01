@@ -3,7 +3,8 @@
 Robot descriptions and simulation tools for **ROS 2 Jazzy, Ubuntu 24.04 and
 Gazebo Harmonic**. Spot, Go1 and Vision60 use one effort-controlled `ros2_control` system
 per quadruped. Shared sensor macros preserve their optical and inertial frame
-contracts. Kinova models are available for geometry visualization only.
+contracts. Standalone Kinova models are available for geometry visualization.
+The optional Spot payload uses the M1N4S200 geometry with effort control.
 
 | Package | Responsibility |
 | --- | --- |
@@ -168,10 +169,14 @@ velocity and effort state, for 16 actuator joints in total. The arm starts at th
 arm coordinates of the semantic stand-down posture. The pedestal sits on
 the Spot base's modeled top deck with both collision meshes present.
 The fingers are fixed.
-The arm payload is off by default. With the arm selected, bringup defaults to
-controller-only mode, and the paired MPC launch rejects the arm model if
-explicitly enabled. This profile is a source candidate for simulation
-qualification.
+The arm payload is off by default. Selecting the arm starts controller-only
+WPG unless the coupled profile is requested explicitly. For coupled simulation,
+use `arm_name:=kinova mpc_contract_profile:=spot_kinova_v1` with
+`planner_type:=default` or `planner_type:=adaptive`. The coupled spawn
+preserves the requested base pose during the Gazebo joint reset. As soon as
+the reset system stops setting the initial joints, it releases the base to
+physics. The default coupled spawn height is 0.18 m and `initial_xyz` can
+override it.
 
 Run the following export/spawn commands inside an application container
 (`./run_docker.sh` opens a shell). Export tools write to the requested directory

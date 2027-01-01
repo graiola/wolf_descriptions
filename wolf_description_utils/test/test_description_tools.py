@@ -120,8 +120,16 @@ def test_export_cli_rejects_invalid_paths_before_calling_ros(script):
         assert result.returncode == 2
 
 
-def test_paired_planner_rejects_unsupported_arm_before_export():
+@pytest.mark.parametrize(
+    "robot,arm,profile,error",
+    [
+        ("spot", "kinova", "", "Paired MPC does not support an arm"),
+        ("go1", "kinova", "spot_kinova_v1", "Paired MPC does not support an arm"),
+        ("spot", "", "spot_kinova_v1", r"The coupled MPC profile requires the Spot\+Kinova model"),
+    ],
+)
+def test_paired_planner_rejects_unsupported_arm_before_export(robot, arm, profile, error):
     context = LaunchContext()
-    context.launch_configurations["arm_name"] = "kinova"
-    with pytest.raises(ValueError, match="Paired MPC does not support an arm"):
+    context.launch_configurations.update(robot_model=robot, arm_name=arm, mpc_contract_profile=profile)
+    with pytest.raises(ValueError, match=error):
         PLANNER._planner(context)

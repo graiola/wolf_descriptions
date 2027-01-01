@@ -23,7 +23,7 @@
   <arg name="spawn_robot"        default="true"  description="spawn the robot in gazebo" />
   <!-- Settle the coupled model from above the support plane during the Gazebo reset. -->
   <arg name="initial_xyz"
-       default="$(eval '(\'[0.0,0.0,0.17]\' if \'$(var mpc_contract_profile)\' == \'spot_kinova_v1\' else \'[0.0,0.0,0.12]\') if \'$(var arm_name)\' == \'kinova\' else \'[0,0,0]\'')"
+       default="$(eval '(\'[0.0,0.0,0.18]\' if \'$(var mpc_contract_profile)\' == \'spot_kinova_v1\' else \'[0.0,0.0,0.12]\') if \'$(var arm_name)\' == \'kinova\' else \'[0,0,0]\'')"
        description="initial robot xyz position" />
   <arg name="initial_rpy"        default="[0,0,0]" description="initial robot rpy position" />
   <arg name="world_name"         default="empty" description="load a specific world" />

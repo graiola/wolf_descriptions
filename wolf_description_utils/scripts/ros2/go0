@@ -160,7 +160,7 @@ def resolve_joint_reset_plugin():
     return "wolf_joint_position_reset_system"
 
 
-def inject_joint_reset_plugin(model_sdf, joint_positions, plugin_path):
+def inject_joint_reset_plugin(model_sdf, joint_positions, plugin_path, *, base_reset_pose=None):
     if not joint_positions:
         return model_sdf
 
@@ -188,6 +188,8 @@ def inject_joint_reset_plugin(model_sdf, joint_positions, plugin_path):
     ET.SubElement(plugin_element, "hold_iterations").text = "10000"
     ET.SubElement(plugin_element, "settle_iterations").text = "100"
     ET.SubElement(plugin_element, "position_tolerance").text = "0.02"
+    if base_reset_pose is not None:
+        ET.SubElement(plugin_element, "base_reset_pose").text = " ".join(map(str, base_reset_pose))
 
     plugin_insert_index = 0
     for index, child in enumerate(list(model_element)):
@@ -385,7 +387,12 @@ def spawn_robot(node):
     pose.orientation.x, pose.orientation.y, pose.orientation.z, pose.orientation.w = quaternion
     model_sdf = convert_urdf_to_sdf(node, model_xml)
     if joint_positions:
-        model_sdf = inject_joint_reset_plugin(model_sdf, joint_positions, resolve_joint_reset_plugin())
+        base_reset_pose = None
+        if get_param(node, "hold_base_during_reset", False):
+            base_reset_pose = (*initial_xyz, *initial_rpy)
+        model_sdf = inject_joint_reset_plugin(
+            model_sdf, joint_positions, resolve_joint_reset_plugin(), base_reset_pose=base_reset_pose,
+        )
     return spawn_model_sim(node, resolve_sim_world_name(node), robot_name or model_name, model_sdf, pose)
 
 

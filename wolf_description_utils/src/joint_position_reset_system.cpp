@@ -2,6 +2,7 @@
 #include <cmath>
 #include <iostream>
 #include <memory>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -9,8 +10,11 @@
 
 #include <gz/plugin/Register.hh>
 #include <gz/sim/Joint.hh>
+#include <gz/sim/Link.hh>
 #include <gz/sim/Model.hh>
 #include <gz/sim/System.hh>
+#include <gz/sim/components/AngularVelocityCmd.hh>
+#include <gz/sim/components/LinearVelocityCmd.hh>
 
 namespace wolf_sim = gz::sim;
 #define WOLF_ADD_PLUGIN GZ_ADD_PLUGIN
@@ -103,6 +107,10 @@ class JointPositionReset final
     }
 
     this->maxApplyIterations = std::max(this->holdIterations * 2u, this->holdIterations + this->settleIterations);
+    if (_sdf->HasElement("base_reset_pose"))
+    {
+      this->spawnPose = _sdf->Get<gz::math::Pose3d>("base_reset_pose");
+    }
   }
 
   public: void PreUpdate(
@@ -128,6 +136,19 @@ class JointPositionReset final
 
     if (missingJoints.empty())
     {
+      // Resetting the leg positions also removes their contact response. Keep
+      // the free base at the spawn pose until the joint reset releases it.
+      if (this->spawnPose)
+      {
+        const wolf_sim::Link base(this->model.CanonicalLink(_ecm));
+        if (base.Valid(_ecm))
+        {
+          base.SetLinearVelocity(_ecm, gz::math::Vector3d::Zero);
+          base.SetAngularVelocity(_ecm, gz::math::Vector3d::Zero);
+          this->model.SetWorldPoseCmd(_ecm, *this->spawnPose);
+        }
+      }
+
       bool allWithinTolerance = true;
 
       for (const auto &[jointName, position] : this->jointPositions)
@@ -195,6 +216,14 @@ class JointPositionReset final
                   << " iterations without stable convergence." << std::endl;
         this->done = true;
       }
+      if (this->done && this->spawnPose)
+      {
+        // Gazebo clears velocity command values each step but keeps the
+        // components. Remove both so physics owns the base velocity again.
+        const auto base = this->model.CanonicalLink(_ecm);
+        _ecm.RemoveComponent<wolf_sim::components::LinearVelocityCmd>(base);
+        _ecm.RemoveComponent<wolf_sim::components::AngularVelocityCmd>(base);
+      }
       return;
     }
 
@@ -215,6 +244,7 @@ class JointPositionReset final
   }
 
   private: wolf_sim::Model model;
+  private: std::optional<gz::math::Pose3d> spawnPose;
   private: std::unordered_map<std::string, double> jointPositions;
   private: std::size_t attempts{0};
   private: std::size_t holdIterations{10000};
