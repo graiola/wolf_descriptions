@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <iostream>
 #include <memory>
@@ -70,7 +71,8 @@ class JointPositionReset final
 
       const auto jointName = jointElem->Get<std::string>("name");
       const auto position = jointElem->Get<double>("position");
-      this->jointPositions.emplace(jointName, position);
+      const bool releaseWithBase = jointElem->Get<bool>("release_with_base", false).first;
+      this->jointPositions.emplace(jointName, JointReset{position, releaseWithBase});
     }
 
     if (this->jointPositions.empty())
@@ -110,22 +112,23 @@ class JointPositionReset final
     if (_sdf->HasElement("base_reset_pose"))
     {
       this->spawnPose = _sdf->Get<gz::math::Pose3d>("base_reset_pose");
+      this->stagedReset = true;
     }
   }
 
   public: void PreUpdate(
-              const wolf_sim::UpdateInfo &,
+              const wolf_sim::UpdateInfo &_info,
               wolf_sim::EntityComponentManager &_ecm) override
   {
-    if (this->done)
+    if (this->done || (this->stagedReset && _info.paused))
     {
       return;
     }
 
     std::vector<std::string> missingJoints;
-    for (const auto &[jointName, position] : this->jointPositions)
+    for (const auto &[jointName, reset] : this->jointPositions)
     {
-      (void) position;
+      (void) reset;
       const auto jointEntity = this->model.JointByName(_ecm, jointName);
       if (jointEntity == wolf_sim::kNullEntity)
       {
@@ -136,22 +139,16 @@ class JointPositionReset final
 
     if (missingJoints.empty())
     {
-      // Resetting the leg positions also removes their contact response. Keep
-      // the free base at the spawn pose until the joint reset releases it.
-      if (this->spawnPose)
+      if (this->spawnPose && !this->holdBase(_info.simTime, _ecm))
       {
-        const wolf_sim::Link base(this->model.CanonicalLink(_ecm));
-        if (base.Valid(_ecm))
-        {
-          base.SetLinearVelocity(_ecm, gz::math::Vector3d::Zero);
-          base.SetAngularVelocity(_ecm, gz::math::Vector3d::Zero);
-          this->model.SetWorldPoseCmd(_ecm, *this->spawnPose);
-        }
+        std::cerr << "[wolf_joint_position_reset_system] Base and leg reset could not settle in time." << std::endl;
+        this->finish(_ecm);
+        return;
       }
 
       bool allWithinTolerance = true;
 
-      for (const auto &[jointName, position] : this->jointPositions)
+      for (const auto &[jointName, reset] : this->jointPositions)
       {
         const auto jointEntity = this->model.JointByName(_ecm, jointName);
         if (jointEntity == wolf_sim::kNullEntity)
@@ -162,7 +159,7 @@ class JointPositionReset final
 
         wolf_sim::Joint joint(jointEntity);
         joint.EnablePositionCheck(_ecm, true);
-        joint.ResetPosition(_ecm, {position});
+        joint.ResetPosition(_ecm, {reset.position});
         joint.ResetVelocity(_ecm, {0.0});
 
         const auto currentPosition = joint.Position(_ecm);
@@ -172,8 +169,8 @@ class JointPositionReset final
           continue;
         }
 
-        const auto error = std::abs(currentPosition->front() - position);
-        if (error > this->positionTolerance)
+        const auto error = std::abs(currentPosition->front() - reset.position);
+        if (!std::isfinite(error) || error > this->positionTolerance)
         {
           allWithinTolerance = false;
         }
@@ -201,29 +198,46 @@ class JointPositionReset final
         this->convergedIterations = 0;
       }
 
+      if (this->spawnPose && this->convergedIterations >= this->settleIterations)
+      {
+        this->releaseBase(_ecm);
+        for (auto joint = this->jointPositions.begin(); joint != this->jointPositions.end();)
+        {
+          if (joint->second.releaseWithBase)
+          {
+            joint = this->jointPositions.erase(joint);
+          }
+          else
+          {
+            ++joint;
+          }
+        }
+        std::clog << "[wolf_joint_position_reset_system] Released base and legs at simulation time "
+                  << std::chrono::duration<double>(_info.simTime).count() << " s." << std::endl;
+      }
+
       if (this->appliedIterations >= this->holdIterations &&
           this->convergedIterations >= this->settleIterations)
       {
         std::clog << "[wolf_joint_position_reset_system] Applied "
                   << this->jointPositions.size()
                   << " initial joint position reset(s)." << std::endl;
-        this->done = true;
+        this->finish(_ecm);
       }
       else if (this->appliedIterations >= this->maxApplyIterations)
       {
         std::cerr << "[wolf_joint_position_reset_system] Stopping after "
                   << this->appliedIterations
                   << " iterations without stable convergence." << std::endl;
-        this->done = true;
+        this->finish(_ecm);
       }
-      if (this->done && this->spawnPose)
-      {
-        // Gazebo clears velocity command values each step but keeps the
-        // components. Remove both so physics owns the base velocity again.
-        const auto base = this->model.CanonicalLink(_ecm);
-        _ecm.RemoveComponent<wolf_sim::components::LinearVelocityCmd>(base);
-        _ecm.RemoveComponent<wolf_sim::components::AngularVelocityCmd>(base);
-      }
+      return;
+    }
+
+    if (this->heldBase != wolf_sim::kNullEntity)
+    {
+      std::cerr << "[wolf_joint_position_reset_system] A joint disappeared during the base and leg reset." << std::endl;
+      this->finish(_ecm);
       return;
     }
 
@@ -239,13 +253,70 @@ class JointPositionReset final
     {
       std::cerr << "[wolf_joint_position_reset_system] Giving up after "
                 << this->attempts << " attempts." << std::endl;
-      this->done = true;
+      this->finish(_ecm);
     }
   }
 
+  private: struct JointReset
+  {
+    double position;
+    bool releaseWithBase;
+  };
+
+  private: bool holdBase(std::chrono::steady_clock::duration _simTime,
+                         wolf_sim::EntityComponentManager &_ecm)
+  {
+    if (this->heldBase == wolf_sim::kNullEntity)
+    {
+      const auto base = this->model.CanonicalLink(_ecm);
+      if (!wolf_sim::Link(base).Valid(_ecm) ||
+          _ecm.Component<wolf_sim::components::LinearVelocityCmd>(base) ||
+          _ecm.Component<wolf_sim::components::AngularVelocityCmd>(base))
+      {
+        return false;
+      }
+      this->heldBase = base;
+      this->baseHoldStarted = _simTime;
+    }
+    // The controller needs 500 ms of settled measurements before INIT.
+    if (_simTime < this->baseHoldStarted ||
+        _simTime - this->baseHoldStarted >= std::chrono::milliseconds(250))
+    {
+      return false;
+    }
+
+    // Keep the body at the requested pose while the leg resets override
+    // contact response. Once the legs converge, let physics settle the body.
+    const wolf_sim::Link base(this->heldBase);
+    base.SetLinearVelocity(_ecm, gz::math::Vector3d::Zero);
+    base.SetAngularVelocity(_ecm, gz::math::Vector3d::Zero);
+    this->model.SetWorldPoseCmd(_ecm, *this->spawnPose);
+    return true;
+  }
+
+  private: void releaseBase(wolf_sim::EntityComponentManager &_ecm)
+  {
+    if (this->heldBase != wolf_sim::kNullEntity)
+    {
+      // Gazebo clears velocity values but retains the command components.
+      _ecm.RemoveComponent<wolf_sim::components::LinearVelocityCmd>(this->heldBase);
+      _ecm.RemoveComponent<wolf_sim::components::AngularVelocityCmd>(this->heldBase);
+      this->heldBase = wolf_sim::kNullEntity;
+    }
+    this->spawnPose.reset();
+  }
+
+  private: void finish(wolf_sim::EntityComponentManager &_ecm)
+  {
+    this->releaseBase(_ecm);
+    this->done = true;
+  }
+
   private: wolf_sim::Model model;
+  private: wolf_sim::Entity heldBase{wolf_sim::kNullEntity};
+  private: std::chrono::steady_clock::duration baseHoldStarted{};
   private: std::optional<gz::math::Pose3d> spawnPose;
-  private: std::unordered_map<std::string, double> jointPositions;
+  private: std::unordered_map<std::string, JointReset> jointPositions;
   private: std::size_t attempts{0};
   private: std::size_t holdIterations{10000};
   private: std::size_t settleIterations{100};
@@ -253,6 +324,7 @@ class JointPositionReset final
   private: std::size_t appliedIterations{0};
   private: std::size_t convergedIterations{0};
   private: double positionTolerance{0.02};
+  private: bool stagedReset{false};
   private: bool startedApplying{false};
   private: bool done{false};
 };

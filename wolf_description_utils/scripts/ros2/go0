@@ -160,7 +160,7 @@ def resolve_joint_reset_plugin():
     return "wolf_joint_position_reset_system"
 
 
-def inject_joint_reset_plugin(model_sdf, joint_positions, plugin_path, *, base_reset_pose=None):
+def inject_joint_reset_plugin(model_sdf, joint_positions, plugin_path, *, base_reset_pose=None, delayed_joints=()):
     if not joint_positions:
         return model_sdf
 
@@ -185,6 +185,8 @@ def inject_joint_reset_plugin(model_sdf, joint_positions, plugin_path, *, base_r
         joint_element = ET.SubElement(plugin_element, "joint")
         ET.SubElement(joint_element, "name").text = joint_name
         ET.SubElement(joint_element, "position").text = str(joint_position)
+        if base_reset_pose is not None and joint_name not in delayed_joints:
+            ET.SubElement(joint_element, "release_with_base").text = "true"
     ET.SubElement(plugin_element, "hold_iterations").text = "10000"
     ET.SubElement(plugin_element, "settle_iterations").text = "100"
     ET.SubElement(plugin_element, "position_tolerance").text = "0.02"
@@ -375,11 +377,21 @@ def spawn_robot(node):
         raise RuntimeError(f"Robot description unavailable for {robot_name or model_name}")
 
     joint_positions = []
+    semantic_xml = None
     if semantic_description:
         semantic_xml = extract_string_parameter(
             get_parameter_from_remote_node(node, f"/{semantic_description}"))
         if semantic_xml:
             joint_positions = parse_standdown_joint_positions(semantic_xml)
+
+    reset_handoff = {}
+    if get_param(node, "hold_base_during_reset", False):
+        group = ET.fromstring(semantic_xml).find("./group[@name='kinova_arm']") if semantic_xml else None
+        arm_joints = {joint.attrib["name"] for joint in group.findall("joint")} if group is not None else set()
+        reset_names = {name for name, _ in joint_positions}
+        if not arm_joints or not arm_joints < reset_names:
+            raise ValueError("The coupled Gazebo reset requires semantic arm and leg joint targets.")
+        reset_handoff = {"base_reset_pose": (*initial_xyz, *initial_rpy), "delayed_joints": arm_joints}
 
     pose = Pose()
     pose.position.x, pose.position.y, pose.position.z = initial_xyz
@@ -387,11 +399,8 @@ def spawn_robot(node):
     pose.orientation.x, pose.orientation.y, pose.orientation.z, pose.orientation.w = quaternion
     model_sdf = convert_urdf_to_sdf(node, model_xml)
     if joint_positions:
-        base_reset_pose = None
-        if get_param(node, "hold_base_during_reset", False):
-            base_reset_pose = (*initial_xyz, *initial_rpy)
         model_sdf = inject_joint_reset_plugin(
-            model_sdf, joint_positions, resolve_joint_reset_plugin(), base_reset_pose=base_reset_pose,
+            model_sdf, joint_positions, resolve_joint_reset_plugin(), **reset_handoff,
         )
     return spawn_model_sim(node, resolve_sim_world_name(node), robot_name or model_name, model_sdf, pose)
 

@@ -173,10 +173,11 @@ The arm payload is off by default. Selecting the arm starts controller-only
 WPG unless the coupled profile is requested explicitly. For coupled simulation,
 use `arm_name:=kinova mpc_contract_profile:=spot_kinova_v1` with
 `planner_type:=default` or `planner_type:=adaptive`. The coupled spawn
-preserves the requested base pose during the Gazebo joint reset. As soon as
-the reset system stops setting the initial joints, it releases the base to
-physics. The default coupled spawn height is 0.18 m and `initial_xyz` can
-override it.
+preserves the requested base pose while Gazebo sets the semantic leg joints.
+After the initial joint positions converge, physics takes over the base and
+legs so they can settle before stand-up. The arm stays at its semantic pose
+during the normal startup hold. The default coupled spawn height is 0.18 m
+and `initial_xyz` can override it.
 
 Run the following export/spawn commands inside an application container
 (`./run_docker.sh` opens a shell). Export tools write to the requested directory

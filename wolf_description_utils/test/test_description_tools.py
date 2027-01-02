@@ -82,6 +82,31 @@ def test_kinova_geometry_is_viewable_without_legacy_plugins(description_index, f
     assert model.find(".//plugin") is None
 
 
+def test_staged_joint_reset_marks_only_legs_for_early_release():
+    pytest.importorskip("rclpy")
+    go0_path = ROOT / "wolf_description_utils/scripts/ros2/go0"
+    go0_loader = SourceFileLoader("wolf_go0", str(go0_path))
+    go0 = module_from_spec(spec_from_loader(go0_loader.name, go0_loader))
+    go0_loader.exec_module(go0)
+
+    source = '<sdf version="1.9"><model name="spot"/></sdf>'
+    joints = [("lf_haa_joint", 0.6), ("kinova_joint_2", 3.4)]
+    staged = go0.inject_joint_reset_plugin(
+        source, joints, "reset", base_reset_pose=(0.0, 0.0, 0.18, 0.0, 0.0, 0.0),
+        delayed_joints={"kinova_joint_2"},
+    )
+    staged_plugin = ET.fromstring(staged).find("./model/plugin")
+    assert [float(value) for value in staged_plugin.findtext("base_reset_pose").split()] == [
+        0.0, 0.0, 0.18, 0.0, 0.0, 0.0,
+    ]
+    assert [joint.findtext("name") for joint in staged_plugin.findall("joint")
+            if joint.findtext("release_with_base") == "true"] == ["lf_haa_joint"]
+    legacy = go0.inject_joint_reset_plugin(source, joints, "reset")
+    legacy_plugin = ET.fromstring(legacy).find("./model/plugin")
+    assert legacy_plugin.find("base_reset_pose") is None
+    assert legacy_plugin.find("joint/release_with_base") is None
+
+
 def test_world_preparation_is_idempotent_and_preserves_configuration(tmp_path):
     original = tmp_path / "original.sdf"
     content = '<sdf version="1.9"><world name="test"><plugin name="gz::sim::systems::Physics" filename="custom"><custom>keep</custom></plugin></world></sdf>'
